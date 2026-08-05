@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\Command;
 
 use Symfony\Component\Console\Input\InputInterface;
@@ -8,9 +10,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class FetchPullRequestsMergedCommand extends AbstractCommand
 {
-    /**
-     * @var array<string>
-     */
+    /** @var array<string> */
     protected array $orgRepositories = [];
 
     protected function configure(): void
@@ -22,7 +22,7 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
                 null,
                 InputOption::VALUE_OPTIONAL,
                 '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null
+                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
             );
     }
 
@@ -107,7 +107,7 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
                 file_put_contents(self::FILE_PULLREQUESTS, json_encode([
                     'pullRequests' => $pullRequests,
                     'endCursor' => $data['data']['repository']['pullRequests']['pageInfo']['endCursor'],
-                ], JSON_PRETTY_PRINT));
+                ], \JSON_PRETTY_PRINT));
 
                 $this->output->writeLn([
                     'Repository : PrestaShop/' . $repository

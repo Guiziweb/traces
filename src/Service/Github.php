@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\Service;
 
 use Cache\Adapter\Filesystem\FilesystemCachePool;
@@ -15,9 +17,7 @@ use League\Flysystem\Filesystem;
 
 class Github
 {
-    /**
-     * @var Client
-     */
+    /** @var Client */
     protected $client;
 
     public function __construct(string $cacheDir, ?string $ghtoken = null)
@@ -88,7 +88,7 @@ class Github
                 $response = $this->client->getHttpClient()->get(sprintf(
                     '/repos/PrestaShop/%s/security-advisories?per_page=100&page=%d',
                     rawurlencode($repository),
-                    $page
+                    $page,
                 ));
             } catch (RuntimeException $e) {
                 // Repositories with advisories disabled answer 404

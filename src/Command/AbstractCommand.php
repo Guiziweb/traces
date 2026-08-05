@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\Command;
 
 use PrestaShop\Traces\Service\Github;
@@ -290,19 +292,17 @@ class AbstractCommand extends Command
 
     protected OutputInterface $output;
 
-    /**
-     * @var array<string>
-     */
+    /** @var array<string> */
     protected array $configExclusions = [];
+
     protected bool $configKeepExcludedUsers = false;
+
     protected bool $configExtractEmailDomain = false;
-    /**
-     * @var array<string>
-     */
+
+    /** @var array<string> */
     protected array $configFieldsWhitelist = [];
-    /**
-     * @var array<string>
-     */
+
+    /** @var array<string> */
     protected array $configKeepedRepositories = [];
 
     protected function execute(InputInterface $input, OutputInterface $output): int

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\Command;
 
 use DateTimeImmutable;
@@ -18,7 +20,7 @@ class GenerateTopStatsCommand extends AbstractCommand
                 null,
                 InputOption::VALUE_OPTIONAL,
                 '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null
+                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
             )
             ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml');
     }
@@ -58,11 +60,11 @@ class GenerateTopStatsCommand extends AbstractCommand
         $aggregate = $this->aggregate($pullRequests, $issues);
 
         $this->enrichContributors($contributors, $aggregate);
-        file_put_contents(self::FILE_CONTRIBUTORS_PRS, json_encode($contributors, JSON_PRETTY_PRINT));
+        file_put_contents(self::FILE_CONTRIBUTORS_PRS, json_encode($contributors, \JSON_PRETTY_PRINT));
 
-        file_put_contents(self::FILE_TOP_REVIEWERS, json_encode($this->buildRanking($aggregate['reviews'], $aggregate['reviewsByYear'], $contributors, $identities), JSON_PRETTY_PRINT));
-        file_put_contents(self::FILE_TOP_ISSUES, json_encode($this->buildRanking($aggregate['issuesOpened'], $aggregate['issuesOpenedByYear'], $contributors, $identities), JSON_PRETTY_PRINT));
-        file_put_contents(self::FILE_TOP_PULLREQUESTS, json_encode($this->buildRanking($aggregate['pullRequestsOpened'], $aggregate['pullRequestsOpenedByYear'], $contributors, $identities), JSON_PRETTY_PRINT));
+        file_put_contents(self::FILE_TOP_REVIEWERS, json_encode($this->buildRanking($aggregate['reviews'], $aggregate['reviewsByYear'], $contributors, $identities), \JSON_PRETTY_PRINT));
+        file_put_contents(self::FILE_TOP_ISSUES, json_encode($this->buildRanking($aggregate['issuesOpened'], $aggregate['issuesOpenedByYear'], $contributors, $identities), \JSON_PRETTY_PRINT));
+        file_put_contents(self::FILE_TOP_PULLREQUESTS, json_encode($this->buildRanking($aggregate['pullRequestsOpened'], $aggregate['pullRequestsOpenedByYear'], $contributors, $identities), \JSON_PRETTY_PRINT));
 
         $this->output->writeLn(['', 'Top stats generated.']);
 
@@ -254,7 +256,7 @@ class GenerateTopStatsCommand extends AbstractCommand
             ++$rank;
         }
 
-        return ['updatedAt' => (new DateTimeImmutable())->format(DATE_ATOM), 'items' => $items];
+        return ['updatedAt' => (new DateTimeImmutable())->format(\DATE_ATOM), 'items' => $items];
     }
 
     /**

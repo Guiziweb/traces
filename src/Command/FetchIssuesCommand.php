@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\Command;
 
 use Symfony\Component\Console\Input\InputInterface;
@@ -8,9 +10,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class FetchIssuesCommand extends AbstractCommand
 {
-    /**
-     * @var array<string>
-     */
+    /** @var array<string> */
     protected array $orgRepositories = [];
 
     protected function configure(): void
@@ -22,7 +22,7 @@ class FetchIssuesCommand extends AbstractCommand
                 null,
                 InputOption::VALUE_OPTIONAL,
                 '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null
+                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
             )
             ->addOption('repository', 'r', InputOption::VALUE_OPTIONAL, 'GitHub repository');
     }
@@ -115,7 +115,7 @@ class FetchIssuesCommand extends AbstractCommand
                     . ' - Total: ' . count($issues)]);
             } while ($data['data']['repository']['issues']['pageInfo']['hasNextPage'] === true);
 
-            file_put_contents(self::FILE_ISSUES, json_encode($issues, JSON_PRETTY_PRINT));
+            file_put_contents(self::FILE_ISSUES, json_encode($issues, \JSON_PRETTY_PRINT));
         }
     }
 }

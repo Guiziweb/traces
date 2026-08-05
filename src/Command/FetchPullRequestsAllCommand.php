@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\Command;
 
 use Symfony\Component\Console\Input\InputInterface;
@@ -8,9 +10,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class FetchPullRequestsAllCommand extends AbstractCommand
 {
-    /**
-     * @var array<string>
-     */
+    /** @var array<string> */
     protected array $orgRepositories = [];
 
     protected function configure(): void
@@ -22,7 +22,7 @@ class FetchPullRequestsAllCommand extends AbstractCommand
                 null,
                 InputOption::VALUE_OPTIONAL,
                 '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null
+                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
             )
             ->addOption('repository', 'r', InputOption::VALUE_OPTIONAL, 'GitHub repository');
     }
@@ -139,7 +139,7 @@ class FetchPullRequestsAllCommand extends AbstractCommand
                     . ' - Total: ' . count($pullRequests)]);
             } while ($data['data']['repository']['pullRequests']['pageInfo']['hasNextPage'] === true);
 
-            file_put_contents(self::FILE_PULLREQUESTS_ALL, json_encode($pullRequests, JSON_PRETTY_PRINT));
+            file_put_contents(self::FILE_PULLREQUESTS_ALL, json_encode($pullRequests, \JSON_PRETTY_PRINT));
         }
     }
 }

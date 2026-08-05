@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\Command;
 
 use DateTimeImmutable;
@@ -14,20 +16,15 @@ use Symfony\Component\Yaml\Yaml;
 
 class GenerateTopCompaniesCommand extends AbstractCommand
 {
-    /**
-     * @var Company[]
-     */
+    /** @var Company[] */
     protected $companies = [];
 
-    /**
-     * @var array<string, array{numPRs: int, lastContribution: string}>
-     */
+    /** @var array<string, array{numPRs: int, lastContribution: string}> */
     protected $companyEmployeesWOCompany = [];
 
-    /**
-     * @var array<string>
-     */
+    /** @var array<string> */
     protected array $configExclusions = [];
+
     protected bool $configKeepExcludedUsers = false;
 
     /**
@@ -47,7 +44,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
                 null,
                 InputOption::VALUE_OPTIONAL,
                 '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null
+                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
             )
             ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml');
     }
@@ -65,7 +62,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
         if (!file_exists(self::FILE_PULLREQUESTS)) {
             $this->output->writeLn(sprintf(
                 '%s is missing. Please execute `php bin/console traces:fetch:pullrequests:merged`',
-                self::FILE_PULLREQUESTS
+                self::FILE_PULLREQUESTS,
             ));
 
             return 1;
@@ -74,7 +71,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
         if (!file_exists(self::FILE_CONTRIBUTORS_COMMITS)) {
             $this->output->writeLn(sprintf(
                 '%s is missing. Please execute `php bin/console traces:fetch:contributors`',
-                self::FILE_CONTRIBUTORS_COMMITS
+                self::FILE_CONTRIBUTORS_COMMITS,
             ));
 
             return 1;
@@ -110,7 +107,8 @@ class GenerateTopCompaniesCommand extends AbstractCommand
                     foreach ($employeeTimeFrames as $timeFrame) {
                         $timeFrames[] = new TimeFrame(
                             new DateTimeImmutable($timeFrame['startDate']),
-                            !empty($timeFrame['endDate']) ? new DateTimeImmutable($timeFrame['endDate']) : null);
+                            !empty($timeFrame['endDate']) ? new DateTimeImmutable($timeFrame['endDate']) : null,
+                        );
                     }
 
                     $employees[] = new Employee(
@@ -135,7 +133,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
         $this->output->writeLn([
             sprintf(
                 '=== Data : %d PRs processed',
-                count($data)
+                count($data),
             ),
         ]);
 
@@ -146,6 +144,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
         foreach ($this->companies as $company) {
             if ($company->name === 'Open Source Community') {
                 $community = $company;
+
                 break;
             }
         }
@@ -161,6 +160,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
             if ($pullRequestData['state'] !== 'MERGED') {
                 unset($key);
                 ++$numPRRemoved;
+
                 continue;
             }
 
@@ -169,6 +169,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
             if (!$this->configKeepExcludedUsers && in_array($authorLogin, $this->configExclusions, true)) {
                 unset($key);
                 ++$numPRRemoved;
+
                 continue;
             }
             $yearMerged = date('Y', strtotime($pullRequestData['mergedAt']));
@@ -183,7 +184,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
                 self::bumpPair(
                     $contributors[$authorLogin]['mergedPullRequests'],
                     $contributors[$authorLogin]['mergedPullRequestsByYear'],
-                    $yearMerged
+                    $yearMerged,
                 );
 
                 // Repositoies
@@ -194,7 +195,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
                 self::bumpPair(
                     $contributors[$authorLogin]['repositories'][$repository],
                     $contributors[$authorLogin]['repositoriesByYear'][$repository],
-                    $yearMerged
+                    $yearMerged,
                 );
                 // Section : Total
                 $cat = &$contributors[$authorLogin]['categories'][$section];
@@ -234,7 +235,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
                 krsort($objCompany->mergedContributionsByYear);
             }
             $objCompany->mergedContributionsByYear[$yearMerged] += $pullRequestContributions;
-            if (!is_null($milestone)) {
+            if (null !== $milestone) {
                 // Sanitize the milestone & keep the minor version
                 // - 1.7.8.2 => 1.7.8
                 // - 8.0.2 => 8.0
@@ -262,7 +263,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
         $this->output->writeLn([
             sprintf(
                 '=== Data : %d PRs removed (PR Not in Status = Merged || PR has a Bot Author)',
-                $numPRRemoved
+                $numPRRemoved,
             ),
             '',
         ]);
@@ -335,7 +336,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
                 count($rankedCompaniesByPR),
                 $community->mergedPullRequests,
                 $community->pullRequestsPercent,
-            )
+            ),
         );
         $this->writeFileTopCompaniesByPRs($rankedCompaniesByPR, $community);
 
@@ -347,7 +348,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
                 count($rankedCompaniesByContributions),
                 $community->contributions,
                 $community->contributionsPercent,
-            )
+            ),
         );
         $this->writeFileTopCompaniesByContributions($rankedCompaniesByContributions, $community);
         $this->writeFileGHLoginWOCompany();
@@ -378,7 +379,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
                 . $datum['repository']['name']
                 . '#' . $datum['number']
                 . ' => ' . $datum['author']['login']
-                . '/' . $matchCompany
+                . '/' . $matchCompany,
             );
             if (!isset($this->unknownSponsorCompanies[$matchCompany])) {
                 $this->unknownSponsorCompanies[$matchCompany] = 0;
@@ -405,8 +406,8 @@ class GenerateTopCompaniesCommand extends AbstractCommand
         // Num of merged PRs
         ++$this->companyEmployeesWOCompany[$authorLogin]['numPRs'];
         // Last merged PR
-        if (empty($this->companyEmployeesWOCompany[$authorLogin]['lastContribution'])
-            || $this->companyEmployeesWOCompany[$authorLogin]['lastContribution'] < $datum['mergedAt']) {
+        if (empty($this->companyEmployeesWOCompany[$authorLogin]['lastContribution']) ||
+            $this->companyEmployeesWOCompany[$authorLogin]['lastContribution'] < $datum['mergedAt']) {
             $this->companyEmployeesWOCompany[$authorLogin]['lastContribution'] = $datum['mergedAt'];
         }
 
@@ -457,8 +458,6 @@ class GenerateTopCompaniesCommand extends AbstractCommand
     /**
      * Display unknown sponsor companies to see if they are worth being added in the
      * list of companies (under three PRs no real interest).
-     *
-     * @return void
      */
     protected function displayCompaniesNotFound(): void
     {
@@ -473,7 +472,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
                 $this->output->writeLn(sprintf(
                     '%s (%d)',
                     $company,
-                    $numberOfPrs
+                    $numberOfPrs,
                 ));
             }
         }
@@ -483,9 +482,6 @@ class GenerateTopCompaniesCommand extends AbstractCommand
 
     /**
      * @param Company[] $rankedCompanies
-     * @param Company $community
-     *
-     * @return void
      */
     protected function writeFileTopCompaniesByPRs(array $rankedCompanies, Company $community): void
     {
@@ -496,26 +492,23 @@ class GenerateTopCompaniesCommand extends AbstractCommand
                 $numLastContributions != $company->mergedPullRequests ? sprintf('#%02d', $company->rankByPR) : '   ',
                 $company->name,
                 $company->mergedPullRequests,
-                $company->pullRequestsPercent
+                $company->pullRequestsPercent,
             ));
 
             $numLastContributions = $company->mergedPullRequests;
         }
 
         \file_put_contents(self::FILE_TOP_COMPANIES_PRS, json_encode([
-            'updatedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+            'updatedAt' => (new DateTimeImmutable())->format(\DATE_ATOM),
             'community' => $community->toArray(false),
             'companies' => array_map(function (Company $company) {
                 return $company->toArray(false);
             }, $rankedCompanies),
-        ], JSON_PRETTY_PRINT));
+        ], \JSON_PRETTY_PRINT));
     }
 
     /**
      * @param Company[] $rankedCompanies
-     * @param Company $community
-     *
-     * @return void
      */
     protected function writeFileTopCompaniesByContributions(array $rankedCompanies, Company $community): void
     {
@@ -526,7 +519,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
                 $numLastContributions != $company->contributions ? sprintf('#%02d', $company->rankByContributions) : '   ',
                 $company->name,
                 $company->contributions,
-                $company->contributionsPercent
+                $company->contributionsPercent,
             ));
 
             $numLastContributions = $company->contributions;
@@ -537,7 +530,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
             'companies' => array_map(function (Company $company) {
                 return $company->toArray(true);
             }, $rankedCompanies),
-        ], JSON_PRETTY_PRINT));
+        ], \JSON_PRETTY_PRINT));
     }
 
     protected function writeFileGHLoginWOCompany(): void
@@ -553,7 +546,7 @@ class GenerateTopCompaniesCommand extends AbstractCommand
 
             return ($a['numPRs'] < $b['numPRs']) ? 1 : -1;
         });
-        \file_put_contents(self::FILE_GHLOGIN_WO_COMPANY, json_encode($this->companyEmployeesWOCompany, JSON_PRETTY_PRINT));
+        \file_put_contents(self::FILE_GHLOGIN_WO_COMPANY, json_encode($this->companyEmployeesWOCompany, \JSON_PRETTY_PRINT));
     }
 
     protected function fetchConfiguration(string $file): void
@@ -602,8 +595,8 @@ class GenerateTopCompaniesCommand extends AbstractCommand
 
             return ($contributorA['mergedPullRequests'] > $contributorB['mergedPullRequests']) ? -1 : 1;
         });
-        $contributors['updatedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
-        \file_put_contents(self::FILE_CONTRIBUTORS_PRS, json_encode($contributors, JSON_PRETTY_PRINT));
+        $contributors['updatedAt'] = (new DateTimeImmutable())->format(\DATE_ATOM);
+        \file_put_contents(self::FILE_CONTRIBUTORS_PRS, json_encode($contributors, \JSON_PRETTY_PRINT));
     }
 
     /**

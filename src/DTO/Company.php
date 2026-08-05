@@ -1,34 +1,36 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\DTO;
 
 class Company
 {
     public int $mergedPullRequests = 0;
+
     public int $contributions = 0;
+
     public int $rankByPR = 0;
+
     public int $rankByContributions = 0;
+
     public float $pullRequestsPercent = 0;
+
     public float $contributionsPercent = 0;
-    /**
-     * @var array<int, int>
-     */
+
+    /** @var array<int, int> */
     public array $mergedPullRequestsByYear = [];
-    /**
-     * @var array<string, int>
-     */
+
+    /** @var array<string, int> */
     public array $mergedPullRequestsByVersion = [];
-    /**
-     * @var array<int, int>
-     */
+
+    /** @var array<int, int> */
     public array $mergedContributionsByYear = [];
-    /**
-     * @var array<string, int>
-     */
+
+    /** @var array<string, int> */
     public array $mergedContributionsByVersion = [];
-    /**
-     * @var string[]
-     */
+
+    /** @var string[] */
     public array $contributors = [];
 
     public readonly string $slug;

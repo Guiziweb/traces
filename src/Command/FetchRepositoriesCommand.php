@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\Command;
 
 use Symfony\Component\Console\Input\InputInterface;
@@ -17,7 +19,7 @@ class FetchRepositoriesCommand extends AbstractCommand
                 null,
                 InputOption::VALUE_OPTIONAL,
                 '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null
+                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
             )
             ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml')
         ;
@@ -32,7 +34,7 @@ class FetchRepositoriesCommand extends AbstractCommand
         $this->fetchConfiguration($input->getOption('config'));
 
         $repositories = $this->fetchOrgRepositories();
-        file_put_contents(self::FILE_REPOSITORIES, json_encode($repositories, JSON_PRETTY_PRINT));
+        file_put_contents(self::FILE_REPOSITORIES, json_encode($repositories, \JSON_PRETTY_PRINT));
         $this->output->writeLn([
             count($repositories) . ' repositories fetched.',
             '',

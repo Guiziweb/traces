@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\Command;
 
 use DateTimeImmutable;
@@ -26,7 +28,7 @@ class GenerateTopSecurityCommand extends AbstractCommand
                 null,
                 InputOption::VALUE_OPTIONAL,
                 '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null
+                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
             )
             ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml');
     }
@@ -53,7 +55,7 @@ class GenerateTopSecurityCommand extends AbstractCommand
             ? json_decode(file_get_contents(self::FILE_CONTRIBUTORS_PRS) ?: '', true)
             : [];
 
-        file_put_contents(self::FILE_TOP_SECURITY, json_encode($this->buildRanking($advisories, $contributors), JSON_PRETTY_PRINT));
+        file_put_contents(self::FILE_TOP_SECURITY, json_encode($this->buildRanking($advisories, $contributors), \JSON_PRETTY_PRINT));
 
         $this->output->writeLn(['', 'Top security generated.']);
 
@@ -177,6 +179,6 @@ class GenerateTopSecurityCommand extends AbstractCommand
             ++$rank;
         }
 
-        return ['updatedAt' => (new DateTimeImmutable())->format(DATE_ATOM), 'items' => $items];
+        return ['updatedAt' => (new DateTimeImmutable())->format(\DATE_ATOM), 'items' => $items];
     }
 }

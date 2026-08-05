@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\Command;
 
 use DateTime;
@@ -11,10 +13,9 @@ use Symfony\Component\Yaml\Yaml;
 
 class GenerateNewContributorsCommand extends AbstractCommand
 {
-    /**
-     * @var array<string>
-     */
+    /** @var array<string> */
     protected array $configExclusions = [];
+
     protected bool $configKeepExcludedUsers = false;
 
     protected function configure(): void
@@ -27,7 +28,7 @@ class GenerateNewContributorsCommand extends AbstractCommand
                 null,
                 InputOption::VALUE_OPTIONAL,
                 '',
-                10
+                10,
             )
             ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml')
         ;
@@ -38,7 +39,7 @@ class GenerateNewContributorsCommand extends AbstractCommand
         if (!file_exists(self::FILE_PULLREQUESTS)) {
             $this->output->writeLn(sprintf(
                 '%s is missing. Please execute `php bin/console traces:fetch:repositories`',
-                self::FILE_PULLREQUESTS
+                self::FILE_PULLREQUESTS,
             ));
 
             return 1;
@@ -47,7 +48,7 @@ class GenerateNewContributorsCommand extends AbstractCommand
         if (!file_exists(self::FILE_CONTRIBUTORS_COMMITS)) {
             $this->output->writeLn(sprintf(
                 '%s is missing. Please execute `php bin/console traces:fetch:contributors`',
-                self::FILE_CONTRIBUTORS_COMMITS
+                self::FILE_CONTRIBUTORS_COMMITS,
             ));
 
             return 1;
@@ -68,8 +69,8 @@ class GenerateNewContributorsCommand extends AbstractCommand
             }
 
             // Exclude some users (mostly bots)
-            if (empty($pullRequest['author']['login'])
-                || (!$this->configKeepExcludedUsers && in_array($pullRequest['author']['login'], $this->configExclusions, true))) {
+            if (empty($pullRequest['author']['login']) ||
+                (!$this->configKeepExcludedUsers && in_array($pullRequest['author']['login'], $this->configExclusions, true))) {
                 continue;
             }
 
@@ -114,9 +115,9 @@ class GenerateNewContributorsCommand extends AbstractCommand
             $newContributors,
             0,
             $optionLimitNew,
-            true
+            true,
         );
-        \file_put_contents(self::FILE_NEW_CONTRIBUTORS, json_encode($lastNewContributors, JSON_PRETTY_PRINT));
+        \file_put_contents(self::FILE_NEW_CONTRIBUTORS, json_encode($lastNewContributors, \JSON_PRETTY_PRINT));
 
         $output->writeLn('Generated ' . count($lastNewContributors) . ' new contributors (picked among ' . count($contributors) . ').');
 

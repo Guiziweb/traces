@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\Command;
 
 use Symfony\Component\Console\Input\InputInterface;
@@ -8,9 +10,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class FetchSecurityAdvisoriesCommand extends AbstractCommand
 {
-    /**
-     * @var array<string>
-     */
+    /** @var array<string> */
     protected array $orgRepositories = [];
 
     protected function configure(): void
@@ -22,7 +22,7 @@ class FetchSecurityAdvisoriesCommand extends AbstractCommand
                 null,
                 InputOption::VALUE_OPTIONAL,
                 '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null
+                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
             )
             ->addOption('repository', 'r', InputOption::VALUE_OPTIONAL, 'GitHub repository');
     }
@@ -103,6 +103,6 @@ class FetchSecurityAdvisoriesCommand extends AbstractCommand
                 . ' - Total: ' . count($advisories)]);
         }
 
-        file_put_contents(self::FILE_SECURITY_ADVISORIES, json_encode($advisories, JSON_PRETTY_PRINT));
+        file_put_contents(self::FILE_SECURITY_ADVISORIES, json_encode($advisories, \JSON_PRETTY_PRINT));
     }
 }

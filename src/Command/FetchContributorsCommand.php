@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PrestaShop\Traces\Command;
 
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -9,9 +11,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class FetchContributorsCommand extends AbstractCommand
 {
-    /**
-     * @var array<string>
-     */
+    /** @var array<string> */
     protected array $orgRepositories = [];
 
     protected function configure(): void
@@ -23,7 +23,7 @@ class FetchContributorsCommand extends AbstractCommand
                 null,
                 InputOption::VALUE_OPTIONAL,
                 '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null
+                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
             )
             ->addOption('repository', 'r', InputOption::VALUE_OPTIONAL, 'GitHub repository')
             ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml')
@@ -53,7 +53,7 @@ class FetchContributorsCommand extends AbstractCommand
         $this->fetchConfiguration($input->getOption('config'));
 
         $contributors = $this->fetchContributors();
-        file_put_contents(self::FILE_CONTRIBUTORS_COMMITS, json_encode($contributors, JSON_PRETTY_PRINT));
+        file_put_contents(self::FILE_CONTRIBUTORS_COMMITS, json_encode($contributors, \JSON_PRETTY_PRINT));
 
         $this->output->writeLn([
             '',
