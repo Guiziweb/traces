@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Command;
 
 use DateTimeImmutable;
+use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -24,25 +25,7 @@ class GenerateContributorsCommand extends AbstractCommand
     {
         parent::execute($input, $output);
 
-        if (!file_exists(self::FILE_CONTRIBUTORS_COMMITS)) {
-            $this->output->writeLn(sprintf(
-                '%s is missing. Please execute `php bin/console traces:fetch:contributors`',
-                self::FILE_CONTRIBUTORS_COMMITS,
-            ));
-
-            return 1;
-        }
-
-        if (!file_exists(self::FILE_PULLREQUESTS)) {
-            $this->output->writeLn(sprintf(
-                '%s is missing. Please execute `php bin/console traces:fetch:pullrequests:merged`',
-                self::FILE_PULLREQUESTS,
-            ));
-
-            return 1;
-        }
-
-        $contributors = json_decode(file_get_contents(self::FILE_CONTRIBUTORS_COMMITS) ?: '', true);
+        $contributors = $this->store->read(DataFile::Contributors);
         unset($contributors['updatedAt']);
         foreach ($contributors as $key => $contributor) {
             $contributors[$key]['mergedPullRequests'] = 0;
@@ -60,7 +43,7 @@ class GenerateContributorsCommand extends AbstractCommand
             $contributors[$key]['repositoriesByYear'] = [];
         }
 
-        $data = json_decode(file_get_contents(self::FILE_PULLREQUESTS) ?: '', true);
+        $data = $this->store->read(DataFile::PullRequests);
         $data = $data['pullRequests'];
         $this->output->writeLn([
             sprintf(
@@ -161,7 +144,7 @@ class GenerateContributorsCommand extends AbstractCommand
             return $contributorB['mergedPullRequests'] <=> $contributorA['mergedPullRequests'];
         });
         $contributors['updatedAt'] = (new DateTimeImmutable())->format(\DATE_ATOM);
-        file_put_contents(self::FILE_CONTRIBUTORS_PRS, json_encode($contributors, \JSON_PRETTY_PRINT));
+        $this->store->write(DataFile::ContributorsPullRequests, $contributors);
     }
 
     /**

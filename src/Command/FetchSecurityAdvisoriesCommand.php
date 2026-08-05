@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PrestaShop\Traces\Command;
 
+use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -29,17 +30,11 @@ class FetchSecurityAdvisoriesCommand extends AbstractCommand
     {
         parent::execute($input, $output);
 
-        if (!file_exists(self::FILE_REPOSITORIES)) {
-            $this->output->writeLn(self::FILE_REPOSITORIES . ' is missing. Please execute `php bin/console traces:fetch:repositories`');
-
-            return 1;
-        }
-
         $repository = $input->getOption('repository');
         if (!empty($repository)) {
             $this->orgRepositories = [$repository];
         } else {
-            $this->orgRepositories = json_decode(file_get_contents(self::FILE_REPOSITORIES) ?: '', true);
+            $this->orgRepositories = $this->store->read(DataFile::Repositories);
         }
 
         $time = time();
@@ -53,9 +48,7 @@ class FetchSecurityAdvisoriesCommand extends AbstractCommand
     protected function fetchOrgSecurityAdvisories(): void
     {
         $advisories = [];
-        if (file_exists(self::FILE_SECURITY_ADVISORIES)) {
-            unlink(self::FILE_SECURITY_ADVISORIES);
-        }
+        $this->store->remove(DataFile::SecurityAdvisories);
 
         foreach ($this->orgRepositories as $repository) {
             $nodes = $this->github->getRepoSecurityAdvisories($this->configuration->organization, $repository);
@@ -101,6 +94,6 @@ class FetchSecurityAdvisoriesCommand extends AbstractCommand
                 . ' - Total: ' . count($advisories)]);
         }
 
-        file_put_contents(self::FILE_SECURITY_ADVISORIES, json_encode($advisories, \JSON_PRETTY_PRINT));
+        $this->store->write(DataFile::SecurityAdvisories, $advisories);
     }
 }

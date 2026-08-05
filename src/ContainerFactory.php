@@ -14,6 +14,7 @@ final readonly class ContainerFactory
     {
         $container = new ContainerBuilder();
         $container->setParameter('traces.cache_dir', $projectDir . '/var');
+        $container->setParameter('traces.output_dir', getcwd() ?: $projectDir);
         $container->setParameter('traces.github_token', $ghtoken);
 
         $loader = new YamlFileLoader($container, new FileLocator($projectDir . '/config'));

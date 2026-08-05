@@ -8,6 +8,7 @@ use PrestaShop\Traces\Config\Configuration;
 use PrestaShop\Traces\Config\ConfigurationLoader;
 use PrestaShop\Traces\Service\Github;
 use PrestaShop\Traces\Service\GraphQLPaginator;
+use PrestaShop\Traces\Storage\JsonStore;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -15,30 +16,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 abstract class AbstractCommand extends Command
 {
-    protected const FILE_CONTRIBUTORS_COMMITS = 'contributors.json';
-
-    protected const FILE_CONTRIBUTORS_PRS = 'contributors_prs.json';
-
-    protected const FILE_PULLREQUESTS = 'gh_pullrequests.json';
-
-    protected const FILE_REPOSITORIES = 'gh_repositories.json';
-
-    protected const FILE_NEW_CONTRIBUTORS = 'newcontributors.json';
-
-    protected const FILE_ISSUES = 'gh_issues.json';
-
-    protected const FILE_PULLREQUESTS_ALL = 'gh_pullrequests_all.json';
-
-    protected const FILE_TOP_REVIEWERS = 'top_reviewers.json';
-
-    protected const FILE_TOP_ISSUES = 'top_issues.json';
-
-    protected const FILE_TOP_PULLREQUESTS = 'top_pullrequests.json';
-
-    protected const FILE_SECURITY_ADVISORIES = 'gh_security_advisories.json';
-
-    protected const FILE_TOP_SECURITY = 'top_security.json';
-
     protected OutputInterface $output;
 
     protected Configuration $configuration;
@@ -46,6 +23,7 @@ abstract class AbstractCommand extends Command
     public function __construct(
         protected readonly Github $github,
         protected readonly GraphQLPaginator $paginator,
+        protected readonly JsonStore $store,
         private readonly ConfigurationLoader $configurationLoader,
     ) {
         parent::__construct();

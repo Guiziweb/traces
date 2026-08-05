@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Command;
 
 use DateTime;
+use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -34,28 +35,10 @@ class GenerateNewContributorsCommand extends AbstractCommand
     {
         parent::execute($input, $output);
 
-        if (!file_exists(self::FILE_PULLREQUESTS)) {
-            $this->output->writeLn(sprintf(
-                '%s is missing. Please execute `php bin/console traces:fetch:repositories`',
-                self::FILE_PULLREQUESTS,
-            ));
-
-            return 1;
-        }
-
-        if (!file_exists(self::FILE_CONTRIBUTORS_COMMITS)) {
-            $this->output->writeLn(sprintf(
-                '%s is missing. Please execute `php bin/console traces:fetch:contributors`',
-                self::FILE_CONTRIBUTORS_COMMITS,
-            ));
-
-            return 1;
-        }
-
-        $data = json_decode(file_get_contents(self::FILE_PULLREQUESTS) ?: '', true);
+        $data = $this->store->read(DataFile::PullRequests);
         $pullRequests = $data['pullRequests'];
 
-        $contributors = json_decode(file_get_contents(self::FILE_CONTRIBUTORS_COMMITS) ?: '', true);
+        $contributors = $this->store->read(DataFile::Contributors);
 
         // To get new contributors we check the first contribution PR date, and sort by first contribution date
         $newContributors = [];
@@ -113,7 +96,7 @@ class GenerateNewContributorsCommand extends AbstractCommand
             $optionLimitNew,
             true,
         );
-        \file_put_contents(self::FILE_NEW_CONTRIBUTORS, json_encode($lastNewContributors, \JSON_PRETTY_PRINT));
+        $this->store->write(DataFile::NewContributors, $lastNewContributors);
 
         $output->writeLn('Generated ' . count($lastNewContributors) . ' new contributors (picked among ' . count($contributors) . ').');
 

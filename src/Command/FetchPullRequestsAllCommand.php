@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PrestaShop\Traces\Command;
 
+use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -29,17 +30,11 @@ class FetchPullRequestsAllCommand extends AbstractCommand
     {
         parent::execute($input, $output);
 
-        if (!file_exists(self::FILE_REPOSITORIES)) {
-            $this->output->writeLn(self::FILE_REPOSITORIES . ' is missing. Please execute `php bin/console traces:fetch:repositories`');
-
-            return 1;
-        }
-
         $repository = $input->getOption('repository');
         if (!empty($repository)) {
             $this->orgRepositories = [$repository];
         } else {
-            $this->orgRepositories = json_decode(file_get_contents(self::FILE_REPOSITORIES) ?: '', true);
+            $this->orgRepositories = $this->store->read(DataFile::Repositories);
         }
 
         $time = time();
@@ -53,9 +48,7 @@ class FetchPullRequestsAllCommand extends AbstractCommand
     protected function fetchOrgPullRequests(): void
     {
         $pullRequests = [];
-        if (file_exists(self::FILE_PULLREQUESTS_ALL)) {
-            unlink(self::FILE_PULLREQUESTS_ALL);
-        }
+        $this->store->remove(DataFile::PullRequestsAll);
 
         $graphQL = <<<'GRAPHQL'
             query ($org: String!, $repo: String!, $after: String) {
@@ -138,7 +131,7 @@ class FetchPullRequestsAllCommand extends AbstractCommand
                     . ' - Total: ' . count($pullRequests)]);
             }
 
-            file_put_contents(self::FILE_PULLREQUESTS_ALL, json_encode($pullRequests, \JSON_PRETTY_PRINT));
+            $this->store->write(DataFile::PullRequestsAll, $pullRequests);
         }
     }
 }

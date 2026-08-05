@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PrestaShop\Traces\Command;
 
+use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -21,7 +22,7 @@ class FetchRepositoriesCommand extends AbstractCommand
         $time = time();
 
         $repositories = $this->fetchOrgRepositories();
-        file_put_contents(self::FILE_REPOSITORIES, json_encode($repositories, \JSON_PRETTY_PRINT));
+        $this->store->write(DataFile::Repositories, $repositories);
         $this->output->writeLn([
             count($repositories) . ' repositories fetched.',
             '',

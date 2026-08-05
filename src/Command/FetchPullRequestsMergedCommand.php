@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PrestaShop\Traces\Command;
 
+use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -26,13 +27,7 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
     {
         parent::execute($input, $output);
 
-        if (!file_exists(self::FILE_REPOSITORIES)) {
-            $this->output->writeLn(self::FILE_REPOSITORIES . ' is missing. Please execute `php bin/console traces:fetch:repositories`');
-
-            return 1;
-        }
-
-        $this->orgRepositories = json_decode(file_get_contents(self::FILE_REPOSITORIES) ?: '', true);
+        $this->orgRepositories = $this->store->read(DataFile::Repositories);
 
         $time = time();
 
@@ -48,9 +43,7 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
     protected function fetchOrgPullRequests(): void
     {
         $pullRequests = [];
-        if (file_exists(self::FILE_PULLREQUESTS)) {
-            unlink(self::FILE_PULLREQUESTS);
-        }
+        $this->store->remove(DataFile::PullRequests);
 
         $graphQL = <<<'GRAPHQL'
             query ($org: String!, $repo: String!, $after: String) {
@@ -100,9 +93,9 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
                 $pullRequestsCount += count($page['nodes']);
                 $pullRequests = array_merge($pullRequests, $page['nodes']);
 
-                file_put_contents(self::FILE_PULLREQUESTS, json_encode([
+                $this->store->write(DataFile::PullRequests, [
                     'pullRequests' => $pullRequests,
-                ], \JSON_PRETTY_PRINT));
+                ]);
 
                 $this->output->writeLn([
                     'Repository : ' . $this->configuration->organization . '/' . $repository

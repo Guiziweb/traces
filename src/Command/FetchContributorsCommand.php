@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PrestaShop\Traces\Command;
 
+use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputInterface;
@@ -31,24 +32,18 @@ class FetchContributorsCommand extends AbstractCommand
     {
         parent::execute($input, $output);
 
-        if (!file_exists(self::FILE_REPOSITORIES)) {
-            $this->output->writeLn(self::FILE_REPOSITORIES . ' is missing. Please execute `php bin/console traces:fetch:repositories`');
-
-            return 1;
-        }
-
         $repository = $input->getOption('repository');
         if (!empty($repository)) {
             $this->orgRepositories = [$repository];
         } else {
-            $this->orgRepositories = json_decode(file_get_contents(self::FILE_REPOSITORIES) ?: '', true);
+            $this->orgRepositories = $this->store->read(DataFile::Repositories);
         }
         $this->output->writeLn('Fetching contributors data for these repositories: ' . implode(', ', $this->orgRepositories));
 
         $time = time();
 
         $contributors = $this->fetchContributors();
-        file_put_contents(self::FILE_CONTRIBUTORS_COMMITS, json_encode($contributors, \JSON_PRETTY_PRINT));
+        $this->store->write(DataFile::Contributors, $contributors);
 
         $this->output->writeLn([
             '',

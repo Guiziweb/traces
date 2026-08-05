@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Command;
 
 use DateTimeImmutable;
+use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -28,36 +29,22 @@ class GenerateTopStatsCommand extends AbstractCommand
         // unused Github client.
         parent::execute($input, $output);
 
-        // contributors_prs.json is produced by traces:generate:contributors, so this
-        // command must run after it (and after the two fetch commands below).
-        foreach ([
-            self::FILE_PULLREQUESTS_ALL => 'traces:fetch:pullrequests:all',
-            self::FILE_ISSUES => 'traces:fetch:issues',
-            self::FILE_CONTRIBUTORS_PRS => 'traces:generate:contributors',
-        ] as $required => $command) {
-            if (!file_exists($required)) {
-                $this->output->writeLn(sprintf('%s is missing. Please execute `php bin/console %s`', $required, $command));
-
-                return 1;
-            }
-        }
-
         /** @var array<array{number:int, login:string|null, name:string|null, avatar_url:string|null, html_url:string|null, createdAt:string|null, reviewers:array<array{login:string, name:string|null, avatar_url:string|null, html_url:string|null, submittedAt:string|null}>}> $pullRequests */
-        $pullRequests = json_decode(file_get_contents(self::FILE_PULLREQUESTS_ALL) ?: '', true);
+        $pullRequests = $this->store->read(DataFile::PullRequestsAll);
         /** @var array<array{number:int, login:string|null, name:string|null, avatar_url:string|null, html_url:string|null, repository:string, createdAt:string|null}> $issues */
-        $issues = json_decode(file_get_contents(self::FILE_ISSUES) ?: '', true);
+        $issues = $this->store->read(DataFile::Issues);
         /** @var array<string, mixed> $contributors */
-        $contributors = json_decode(file_get_contents(self::FILE_CONTRIBUTORS_PRS) ?: '', true);
+        $contributors = $this->store->read(DataFile::ContributorsPullRequests);
 
         $identities = $this->buildIdentities($pullRequests, $issues);
         $aggregate = $this->aggregate($pullRequests, $issues);
 
         $this->enrichContributors($contributors, $aggregate);
-        file_put_contents(self::FILE_CONTRIBUTORS_PRS, json_encode($contributors, \JSON_PRETTY_PRINT));
+        $this->store->write(DataFile::ContributorsPullRequests, $contributors);
 
-        file_put_contents(self::FILE_TOP_REVIEWERS, json_encode($this->buildRanking($aggregate['reviews'], $aggregate['reviewsByYear'], $contributors, $identities), \JSON_PRETTY_PRINT));
-        file_put_contents(self::FILE_TOP_ISSUES, json_encode($this->buildRanking($aggregate['issuesOpened'], $aggregate['issuesOpenedByYear'], $contributors, $identities), \JSON_PRETTY_PRINT));
-        file_put_contents(self::FILE_TOP_PULLREQUESTS, json_encode($this->buildRanking($aggregate['pullRequestsOpened'], $aggregate['pullRequestsOpenedByYear'], $contributors, $identities), \JSON_PRETTY_PRINT));
+        $this->store->write(DataFile::TopReviewers, $this->buildRanking($aggregate['reviews'], $aggregate['reviewsByYear'], $contributors, $identities));
+        $this->store->write(DataFile::TopIssues, $this->buildRanking($aggregate['issuesOpened'], $aggregate['issuesOpenedByYear'], $contributors, $identities));
+        $this->store->write(DataFile::TopPullRequests, $this->buildRanking($aggregate['pullRequestsOpened'], $aggregate['pullRequestsOpenedByYear'], $contributors, $identities));
 
         $this->output->writeLn(['', 'Top stats generated.']);
 

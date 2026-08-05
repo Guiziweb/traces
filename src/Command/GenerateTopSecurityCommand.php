@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Command;
 
 use DateTimeImmutable;
+use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -35,20 +36,14 @@ class GenerateTopSecurityCommand extends AbstractCommand
         // pipeline compatibility only.
         parent::execute($input, $output);
 
-        if (!file_exists(self::FILE_SECURITY_ADVISORIES)) {
-            $this->output->writeLn(self::FILE_SECURITY_ADVISORIES . ' is missing. Please execute `php bin/console traces:fetch:security-advisories`');
-
-            return 1;
-        }
-
         /** @var array<array{ghsa_id:string|null, published_at:string|null, credits:array<array{login:string, avatar_url:string|null, html_url:string|null, type:string|null}>}> $advisories */
-        $advisories = json_decode(file_get_contents(self::FILE_SECURITY_ADVISORIES) ?: '', true);
+        $advisories = $this->store->read(DataFile::SecurityAdvisories);
         /** @var array<string, mixed> $contributors */
-        $contributors = file_exists(self::FILE_CONTRIBUTORS_PRS)
-            ? json_decode(file_get_contents(self::FILE_CONTRIBUTORS_PRS) ?: '', true)
+        $contributors = $this->store->exists(DataFile::ContributorsPullRequests)
+            ? $this->store->read(DataFile::ContributorsPullRequests)
             : [];
 
-        file_put_contents(self::FILE_TOP_SECURITY, json_encode($this->buildRanking($advisories, $contributors), \JSON_PRETTY_PRINT));
+        $this->store->write(DataFile::TopSecurity, $this->buildRanking($advisories, $contributors));
 
         $this->output->writeLn(['', 'Top security generated.']);
 

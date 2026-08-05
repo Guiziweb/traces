@@ -15,10 +15,17 @@ services:
     PrestaShop\Traces\Service\:
         resource: '../src/Service/*'
 
+    PrestaShop\Traces\Storage\:
+        resource: '../src/Storage/*'
+
     PrestaShop\Traces\Service\Github:
         arguments:
             $cacheDir: '%traces.cache_dir%'
             $ghtoken: '%traces.github_token%'
+
+    PrestaShop\Traces\Storage\JsonStore:
+        arguments:
+            $directory: '%traces.output_dir%'
 
     PrestaShop\Traces\Command\:
         resource: '../src/Command/*Command.php'
