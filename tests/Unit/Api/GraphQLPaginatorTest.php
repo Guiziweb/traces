@@ -6,6 +6,7 @@ namespace PrestaShop\Traces\Tests\Unit\Api;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PrestaShop\Traces\Api\Connection;
 use PrestaShop\Traces\Api\GraphQLClient;
 use PrestaShop\Traces\Api\GraphQLPaginator;
 use RuntimeException;
@@ -20,7 +21,7 @@ final class GraphQLPaginatorTest extends TestCase
             $this->page(['SyliusResourceBundle'], hasNextPage: false, endCursor: 'p2'),
         ]));
 
-        $pages = iterator_to_array($paginator->paginate('query', [], 'organization.repositories'));
+        $pages = iterator_to_array($paginator->paginate('query', [], Connection::Repositories));
 
         self::assertCount(2, $pages);
         self::assertSame([['name' => 'Sylius']], $pages[0]['nodes']);
@@ -35,7 +36,7 @@ final class GraphQLPaginatorTest extends TestCase
             $this->page(['b'], hasNextPage: false, endCursor: 'cursor-2'),
         ], $seen);
 
-        iterator_to_array((new GraphQLPaginator($client))->paginate('query', ['org' => 'Sylius'], 'organization.repositories'));
+        iterator_to_array((new GraphQLPaginator($client))->paginate('query', ['org' => 'Sylius'], Connection::Repositories));
 
         self::assertSame(['org' => 'Sylius', 'after' => null], $seen[0]);
         self::assertSame(['org' => 'Sylius', 'after' => 'cursor-1'], $seen[1]);
@@ -51,7 +52,7 @@ final class GraphQLPaginatorTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Pagination of "organization.repositories" is not progressing.');
 
-        iterator_to_array($paginator->paginate('query', [], 'organization.repositories'));
+        iterator_to_array($paginator->paginate('query', [], Connection::Repositories));
     }
 
     public function testItReportsAnUnknownConnectionPath(): void
@@ -61,7 +62,7 @@ final class GraphQLPaginatorTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Connection "repository.pullRequests" not found in the GraphQL response.');
 
-        iterator_to_array($paginator->paginate('query', [], 'repository.pullRequests'));
+        iterator_to_array($paginator->paginate('query', [], Connection::PullRequests));
     }
 
     public function testItReportsAConnectionMissingASelection(): void
@@ -73,7 +74,7 @@ final class GraphQLPaginatorTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Connection "organization.repositories" has no "pageInfo"; the query must select it.');
 
-        iterator_to_array($paginator->paginate('query', [], 'organization.repositories'));
+        iterator_to_array($paginator->paginate('query', [], Connection::Repositories));
     }
 
     /**

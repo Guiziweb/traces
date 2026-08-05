@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PrestaShop\Traces\Command;
 
+use PrestaShop\Traces\Api\Connection;
 use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
@@ -56,7 +57,7 @@ class FetchRepositoriesCommand extends AbstractCommand
             GRAPHQL;
 
         $repositories = [];
-        $pages = $this->paginator->paginate($graphQL, ['org' => $this->configuration->organization], 'organization.repositories');
+        $pages = $this->paginator->paginate($graphQL, ['org' => $this->configuration->organization], Connection::Repositories);
 
         foreach ($pages as $page) {
             foreach ($page['nodes'] as $node) {

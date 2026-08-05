@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PrestaShop\Traces\Command;
 
+use PrestaShop\Traces\Api\Connection;
 use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
@@ -89,7 +90,7 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
             $pullRequestsCount = 0;
             $variables = ['org' => $this->configuration->organization, 'repo' => $repository];
 
-            foreach ($this->paginator->paginate($graphQL, $variables, 'repository.pullRequests') as $page) {
+            foreach ($this->paginator->paginate($graphQL, $variables, Connection::PullRequests) as $page) {
                 $pullRequestsCount += count($page['nodes']);
                 $pullRequests = array_merge($pullRequests, $page['nodes']);
 

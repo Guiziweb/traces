@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PrestaShop\Traces\Command;
 
+use PrestaShop\Traces\Api\Connection;
 use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
@@ -85,7 +86,7 @@ class FetchIssuesCommand extends AbstractCommand
             $issuesCount = 0;
             $variables = ['org' => $this->configuration->organization, 'repo' => $repository];
 
-            foreach ($this->paginator->paginate($graphQL, $variables, 'repository.issues') as $page) {
+            foreach ($this->paginator->paginate($graphQL, $variables, Connection::Issues) as $page) {
                 $issuesCount += count($page['nodes']);
 
                 foreach ($page['nodes'] as $node) {
