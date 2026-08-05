@@ -1,7 +1,7 @@
 .idea/
 
 # PHP
-/var/cache/
+/var/
 /vendor/
 .env
 

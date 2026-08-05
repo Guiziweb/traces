@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Guiziweb\Traces\Api;
 
-use Cache\Adapter\Filesystem\FilesystemCachePool;
 use Github\Client;
-use League\Flysystem\Adapter\Local;
-use League\Flysystem\Filesystem;
+use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 
 final readonly class GithubClientFactory
 {
@@ -20,7 +18,7 @@ final readonly class GithubClientFactory
     public function create(): Client
     {
         $client = new Client();
-        $client->addCache(new FilesystemCachePool(new Filesystem(new Local($this->cacheDir))));
+        $client->addCache(new FilesystemAdapter(namespace: 'github', directory: $this->cacheDir));
 
         if (!empty($this->ghtoken)) {
             $client->authenticate($this->ghtoken, null, Client::AUTH_ACCESS_TOKEN);
