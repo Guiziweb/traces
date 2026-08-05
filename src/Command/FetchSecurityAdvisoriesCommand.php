@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Guiziweb\Traces\Command;
 
+use Guiziweb\Traces\Console\RepositoryProgress;
 use Guiziweb\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;

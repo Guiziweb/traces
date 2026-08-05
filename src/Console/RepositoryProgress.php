@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Guiziweb\Traces\Command;
+namespace Guiziweb\Traces\Console;
 
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Output\OutputInterface;
