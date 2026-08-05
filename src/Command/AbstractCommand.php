@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace PrestaShop\Traces\Command;
 
+use PrestaShop\Traces\Aggregator\ActivityAggregator;
 use PrestaShop\Traces\Aggregator\ContributorAggregator;
+use PrestaShop\Traces\Aggregator\IdentityResolver;
+use PrestaShop\Traces\Aggregator\RankingBuilder;
 use PrestaShop\Traces\Api\GraphQLPaginator;
 use PrestaShop\Traces\Api\RestClient;
 use PrestaShop\Traces\Config\Configuration;
@@ -28,6 +31,9 @@ abstract class AbstractCommand extends Command
         protected readonly JsonStore $store,
         protected readonly MergedPullRequestMapper $mapper,
         protected readonly ContributorAggregator $aggregator,
+        protected readonly ActivityAggregator $activityAggregator,
+        protected readonly IdentityResolver $identityResolver,
+        protected readonly RankingBuilder $rankingBuilder,
         private readonly ConfigurationLoader $configurationLoader,
     ) {
         parent::__construct();
