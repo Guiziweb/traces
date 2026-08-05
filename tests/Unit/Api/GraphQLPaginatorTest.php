@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Tests\Unit\Api;
+namespace Guiziweb\Traces\Tests\Unit\Api;
 
+use Guiziweb\Traces\Api\Connection;
+use Guiziweb\Traces\Api\GraphQLClient;
+use Guiziweb\Traces\Api\GraphQLPaginator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PrestaShop\Traces\Api\Connection;
-use PrestaShop\Traces\Api\GraphQLClient;
-use PrestaShop\Traces\Api\GraphQLPaginator;
 use RuntimeException;
 
 #[CoversClass(GraphQLPaginator::class)]

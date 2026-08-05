@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Tests\Unit\Aggregator;
+namespace Guiziweb\Traces\Tests\Unit\Aggregator;
 
+use Guiziweb\Traces\Aggregator\ContributorAggregator;
+use Guiziweb\Traces\Config\Configuration;
+use Guiziweb\Traces\Model\MergedPullRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PrestaShop\Traces\Aggregator\ContributorAggregator;
-use PrestaShop\Traces\Config\Configuration;
-use PrestaShop\Traces\Model\MergedPullRequest;
 
 #[CoversClass(ContributorAggregator::class)]
 final class ContributorAggregatorTest extends TestCase

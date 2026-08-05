@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Command;
+namespace Guiziweb\Traces\Command;
 
-use PrestaShop\Traces\Storage\DataFile;
+use Guiziweb\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputInterface;

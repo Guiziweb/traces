@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Config;
+namespace Guiziweb\Traces\Config;
 
 use RuntimeException;
 use Symfony\Component\Yaml\Yaml;

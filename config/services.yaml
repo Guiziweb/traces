@@ -9,22 +9,22 @@ services:
             tags: ['console.command']
             public: true
 
-    PrestaShop\Traces\Aggregator\:
+    Guiziweb\Traces\Aggregator\:
         resource: '../src/Aggregator/*'
 
-    PrestaShop\Traces\Config\:
+    Guiziweb\Traces\Config\:
         resource: '../src/Config/*'
 
-    PrestaShop\Traces\Api\:
+    Guiziweb\Traces\Api\:
         resource: '../src/Api/*'
 
-    PrestaShop\Traces\Model\:
+    Guiziweb\Traces\Model\:
         resource: '../src/Model/*'
 
-    PrestaShop\Traces\Storage\:
+    Guiziweb\Traces\Storage\:
         resource: '../src/Storage/*'
 
-    PrestaShop\Traces\Api\GithubClientFactory:
+    Guiziweb\Traces\Api\GithubClientFactory:
         arguments:
             $cacheDir: '%traces.cache_dir%'
             $ghtoken: '%traces.github_token%'
@@ -32,10 +32,10 @@ services:
     Symfony\Component\Clock\ClockInterface:
         class: Symfony\Component\Clock\NativeClock
 
-    PrestaShop\Traces\Storage\JsonStore:
+    Guiziweb\Traces\Storage\JsonStore:
         arguments:
             $directory: '%traces.output_dir%'
 
-    PrestaShop\Traces\Command\:
+    Guiziweb\Traces\Command\:
         resource: '../src/Command/*Command.php'
         public: true

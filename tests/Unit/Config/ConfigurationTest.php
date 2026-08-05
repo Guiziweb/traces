@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Tests\Unit\Config;
+namespace Guiziweb\Traces\Tests\Unit\Config;
 
+use Guiziweb\Traces\Config\Configuration;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PrestaShop\Traces\Config\Configuration;
 
 #[CoversClass(Configuration::class)]
 final class ConfigurationTest extends TestCase

@@ -1,5 +1,5 @@
 {
-    "name": "prestashop/traces",
+    "name": "guiziweb/traces",
     "description": "A simple CLI tool to generate information about GitHub contributors of a repository",
     "type": "project",
     "keywords": ["contributors", "prestashop"],
@@ -25,12 +25,12 @@
     ],
     "autoload": {
         "psr-4": {
-            "PrestaShop\\Traces\\": "src/"
+            "Guiziweb\\Traces\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "PrestaShop\\Traces\\Tests\\": "tests/"
+            "Guiziweb\\Traces\\Tests\\": "tests/"
         }
     },
     "config": {

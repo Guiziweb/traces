@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Tests\Unit\Model;
+namespace Guiziweb\Traces\Tests\Unit\Model;
 
+use Guiziweb\Traces\Model\MergedPullRequest;
+use Guiziweb\Traces\Model\MergedPullRequestMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use PrestaShop\Traces\Model\MergedPullRequest;
-use PrestaShop\Traces\Model\MergedPullRequestMapper;
 
 #[CoversClass(MergedPullRequestMapper::class)]
 #[CoversClass(MergedPullRequest::class)]

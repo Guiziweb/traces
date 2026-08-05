@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Storage;
+namespace Guiziweb\Traces\Storage;
 
 enum DataFile: string
 {

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a9cbdfed15e050c30d3c5380d8a68ac9",
+    "content-hash": "2a122040c2bb768641d0eb5e858d52da",
     "packages": [
         {
             "name": "cache/adapter-common",

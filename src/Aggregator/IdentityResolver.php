@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Aggregator;
+namespace Guiziweb\Traces\Aggregator;
 
 final readonly class IdentityResolver
 {

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Command;
+namespace Guiziweb\Traces\Command;
 
 use DateTimeImmutable;
-use PrestaShop\Traces\Storage\DataFile;
+use Guiziweb\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;

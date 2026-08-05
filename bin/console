@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-use PrestaShop\Traces\ContainerFactory;
+use Guiziweb\Traces\ContainerFactory;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Dotenv\Dotenv;
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Api;
+namespace Guiziweb\Traces\Api;
 
 use Github\Api\Repo;
 use Github\Api\User;

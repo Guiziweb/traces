@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Config;
+namespace Guiziweb\Traces\Config;
 
 final readonly class Configuration
 {

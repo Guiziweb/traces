@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Tests\Unit\Model;
+namespace Guiziweb\Traces\Tests\Unit\Model;
 
+use Guiziweb\Traces\Model\AdvisoryMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PrestaShop\Traces\Model\AdvisoryMapper;
 
 #[CoversClass(AdvisoryMapper::class)]
 final class AdvisoryMapperTest extends TestCase

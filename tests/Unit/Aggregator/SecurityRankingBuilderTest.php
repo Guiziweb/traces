@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Tests\Unit\Aggregator;
+namespace Guiziweb\Traces\Tests\Unit\Aggregator;
 
+use Guiziweb\Traces\Aggregator\SecurityRankingBuilder;
+use Guiziweb\Traces\Config\Configuration;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PrestaShop\Traces\Aggregator\SecurityRankingBuilder;
-use PrestaShop\Traces\Config\Configuration;
 use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(SecurityRankingBuilder::class)]

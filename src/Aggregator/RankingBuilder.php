@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Aggregator;
+namespace Guiziweb\Traces\Aggregator;
 
-use PrestaShop\Traces\Config\Configuration;
+use Guiziweb\Traces\Config\Configuration;
 use Symfony\Component\Clock\ClockInterface;
 
 final readonly class RankingBuilder

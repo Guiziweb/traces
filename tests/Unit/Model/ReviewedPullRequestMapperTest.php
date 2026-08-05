@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Tests\Unit\Model;
+namespace Guiziweb\Traces\Tests\Unit\Model;
 
+use Guiziweb\Traces\Model\IssueMapper;
+use Guiziweb\Traces\Model\ReviewedPullRequestMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PrestaShop\Traces\Model\IssueMapper;
-use PrestaShop\Traces\Model\ReviewedPullRequestMapper;
 
 #[CoversClass(ReviewedPullRequestMapper::class)]
 #[CoversClass(IssueMapper::class)]

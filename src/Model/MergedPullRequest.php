@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Model;
+namespace Guiziweb\Traces\Model;
 
 final readonly class MergedPullRequest
 {

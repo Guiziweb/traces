@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Command;
+namespace Guiziweb\Traces\Command;
 
-use PrestaShop\Traces\Api\Connection;
-use PrestaShop\Traces\Storage\DataFile;
+use Guiziweb\Traces\Api\Connection;
+use Guiziweb\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;

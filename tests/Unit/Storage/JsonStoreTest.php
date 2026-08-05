@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Tests\Unit\Storage;
+namespace Guiziweb\Traces\Tests\Unit\Storage;
 
+use Guiziweb\Traces\Storage\DataFile;
+use Guiziweb\Traces\Storage\JsonStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PrestaShop\Traces\Storage\DataFile;
-use PrestaShop\Traces\Storage\JsonStore;
 use RuntimeException;
 
 #[CoversClass(JsonStore::class)]

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Tests\Unit\Aggregator;
+namespace Guiziweb\Traces\Tests\Unit\Aggregator;
 
+use Guiziweb\Traces\Aggregator\YearlyCounter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use PrestaShop\Traces\Aggregator\YearlyCounter;
 
 #[CoversClass(YearlyCounter::class)]
 final class YearlyCounterTest extends TestCase

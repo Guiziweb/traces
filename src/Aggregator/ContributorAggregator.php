@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Aggregator;
+namespace Guiziweb\Traces\Aggregator;
 
-use PrestaShop\Traces\Config\Configuration;
-use PrestaShop\Traces\Model\MergedPullRequest;
+use Guiziweb\Traces\Config\Configuration;
+use Guiziweb\Traces\Model\MergedPullRequest;
 
 final readonly class ContributorAggregator
 {
