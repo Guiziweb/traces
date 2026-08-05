@@ -113,7 +113,7 @@ class FetchContributorsCommand extends AbstractCommand
                 return in_array($repository, self::REPOSITORIES_CATEGORIES[$item]) ? $item : $carry;
             }, 'others');
 
-            $contributors = $this->github->getContributors(self::ORGANIZATION, $repository);
+            $contributors = $this->github->getContributors($this->configOrganization, $repository);
             foreach ($contributors as $contributor) {
                 $ghLogin = $contributor['login'];
                 // skip user if excluded

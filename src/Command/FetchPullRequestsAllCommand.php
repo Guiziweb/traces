@@ -94,10 +94,10 @@ class FetchPullRequestsAllCommand extends AbstractCommand
             GRAPHQL;
 
         foreach ($this->orgRepositories as $repository) {
-            $this->output->writeLn(['', 'Repository : ' . self::ORGANIZATION . '/' . $repository]);
+            $this->output->writeLn(['', 'Repository : ' . $this->configOrganization . '/' . $repository]);
 
             $pullRequestsCount = 0;
-            $variables = ['org' => self::ORGANIZATION, 'repo' => $repository];
+            $variables = ['org' => $this->configOrganization, 'repo' => $repository];
 
             foreach ($this->paginator->paginate($graphQL, $variables, 'repository.pullRequests') as $page) {
                 $pullRequestsCount += count($page['nodes']);
@@ -130,7 +130,7 @@ class FetchPullRequestsAllCommand extends AbstractCommand
                 }
 
                 $this->output->writeLn([
-                    'Repository : ' . self::ORGANIZATION . '/' . $repository
+                    'Repository : ' . $this->configOrganization . '/' . $repository
                     . ' > Status: ' . $pullRequestsCount . ' / ' . $page['totalCount']
                     . ' - Total: ' . count($pullRequests)]);
             }

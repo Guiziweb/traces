@@ -15,11 +15,6 @@ use Symfony\Component\Yaml\Yaml;
 
 class AbstractCommand extends Command
 {
-    /**
-     * The GitHub organization every command reads from.
-     */
-    protected const ORGANIZATION = 'PrestaShop';
-
     protected const FILE_CONTRIBUTORS_COMMITS = 'contributors.json';
 
     protected const FILE_CONTRIBUTORS_PRS = 'contributors_prs.json';
@@ -293,6 +288,8 @@ class AbstractCommand extends Command
 
     protected OutputInterface $output;
 
+    protected string $configOrganization = '';
+
     /** @var array<string> */
     protected array $configExclusions = [];
 
@@ -339,6 +336,11 @@ class AbstractCommand extends Command
         }
         $config = Yaml::parse(file_get_contents($file) ?: '')['config'] ?? [];
 
+        if (empty($config['organization'])) {
+            throw new RuntimeException(sprintf('Key "config.organization" is missing from "%s".', $file));
+        }
+
+        $this->configOrganization = $config['organization'];
         $this->configExclusions = $config['exclusions'] ?? [];
         $this->configKeepExcludedUsers = $config['keepExcludedUsers'] ?? false;
         $this->configExtractEmailDomain = $config['extractEmailDomain'] ?? false;

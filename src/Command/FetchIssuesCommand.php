@@ -84,10 +84,10 @@ class FetchIssuesCommand extends AbstractCommand
             GRAPHQL;
 
         foreach ($this->orgRepositories as $repository) {
-            $this->output->writeLn(['', 'Repository : ' . self::ORGANIZATION . '/' . $repository]);
+            $this->output->writeLn(['', 'Repository : ' . $this->configOrganization . '/' . $repository]);
 
             $issuesCount = 0;
-            $variables = ['org' => self::ORGANIZATION, 'repo' => $repository];
+            $variables = ['org' => $this->configOrganization, 'repo' => $repository];
 
             foreach ($this->paginator->paginate($graphQL, $variables, 'repository.issues') as $page) {
                 $issuesCount += count($page['nodes']);
@@ -106,7 +106,7 @@ class FetchIssuesCommand extends AbstractCommand
                 }
 
                 $this->output->writeLn([
-                    'Repository : ' . self::ORGANIZATION . '/' . $repository
+                    'Repository : ' . $this->configOrganization . '/' . $repository
                     . ' > Status: ' . $issuesCount . ' / ' . $page['totalCount']
                     . ' - Total: ' . count($issues)]);
             }

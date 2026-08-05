@@ -55,7 +55,7 @@ class FetchSecurityAdvisoriesCommand extends AbstractCommand
         }
 
         foreach ($this->orgRepositories as $repository) {
-            $nodes = $this->github->getRepoSecurityAdvisories(self::ORGANIZATION, $repository);
+            $nodes = $this->github->getRepoSecurityAdvisories($this->configOrganization, $repository);
 
             foreach ($nodes as $node) {
                 // Withdrawn advisories no longer stand

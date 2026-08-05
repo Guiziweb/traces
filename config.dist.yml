@@ -1,4 +1,5 @@
 config:
+  organization: 'PrestaShop'
   fieldsWhitelist:
     - 'login'
     - 'id'
