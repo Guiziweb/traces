@@ -28,14 +28,17 @@ clean:
 	rm -f gh_security_advisories.json
 	rm -f top_security.json
 
+CONFIG ?= ./config.dist.yml
+LIMIT_NEW ?= 10
+
 generate:
-	php bin/console traces:fetch:repositories --config="./config.dist.yml"
-	php bin/console traces:fetch:contributors --config="./config.dist.yml"
-	php bin/console traces:fetch:pullrequests:merged
-	php bin/console traces:fetch:pullrequests:all
-	php bin/console traces:fetch:issues
-	php bin/console traces:generate:newcontributors --limitNew=10 --config="./config.dist.yml"
-	php bin/console traces:generate:contributors --config="./config.dist.yml"
-	php bin/console traces:generate:topstats --config="./config.dist.yml"
-	php bin/console traces:fetch:security-advisories
-	php bin/console traces:generate:topsecurity --config="./config.dist.yml"
+	php bin/console traces:fetch:repositories --config="$(CONFIG)"
+	php bin/console traces:fetch:contributors --config="$(CONFIG)"
+	php bin/console traces:fetch:pullrequests:merged --config="$(CONFIG)"
+	php bin/console traces:fetch:pullrequests:all --config="$(CONFIG)"
+	php bin/console traces:fetch:issues --config="$(CONFIG)"
+	php bin/console traces:fetch:security-advisories --config="$(CONFIG)"
+	php bin/console traces:generate:contributors --config="$(CONFIG)"
+	php bin/console traces:generate:newcontributors --limitNew=$(LIMIT_NEW) --config="$(CONFIG)"
+	php bin/console traces:generate:topstats --config="$(CONFIG)"
+	php bin/console traces:generate:topsecurity --config="$(CONFIG)"
