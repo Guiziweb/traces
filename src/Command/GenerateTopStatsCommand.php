@@ -121,7 +121,6 @@ class GenerateTopStatsCommand extends AbstractCommand
                 }
                 self::bumpPairFromDate($pullRequestsOpened[$author], $pullRequestsOpenedByYear[$author], $pullRequest['createdAt'] ?? null);
             }
-            // A review counts for its reviewer regardless of the PR author (even a
             // deleted/null author) — only self-reviews are excluded.
             foreach ($pullRequest['reviewers'] as $reviewer) {
                 $reviewerLogin = $reviewer['login'];

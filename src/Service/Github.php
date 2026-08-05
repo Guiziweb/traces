@@ -19,7 +19,6 @@ class Github
 {
     private const MAX_ATTEMPTS = 5;
 
-    /** Seconds, multiplied by the attempt number. */
     private const RETRY_DELAY = 2;
 
     /** @var Client */
@@ -40,8 +39,6 @@ class Github
     }
 
     /**
-     * GitHub answers HTTP 200 with an `errors` key when a query is rejected.
-     *
      * @param array<string, mixed> $variables
      *
      * @return array<string, mixed>
