@@ -59,11 +59,10 @@ class FetchIssuesCommand extends AbstractCommand
             unlink(self::FILE_ISSUES);
         }
 
-        foreach ($this->orgRepositories as $repository) {
-            $this->output->writeLn(['', 'Repository : PrestaShop/' . $repository]);
-            $graphQL = 'query {
-              repository(name: "' . $repository . '", owner: "PrestaShop") {
-                issues(first: 100, after: "%s", states: [OPEN, CLOSED], orderBy: {field: CREATED_AT, direction: DESC}) {
+        $graphQL = <<<'GRAPHQL'
+            query ($org: String!, $repo: String!, $after: String) {
+              repository(name: $repo, owner: $org) {
+                issues(first: 100, after: $after, states: [OPEN, CLOSED], orderBy: {field: CREATED_AT, direction: DESC}) {
                   totalCount
                   pageInfo {
                     endCursor
@@ -86,17 +85,19 @@ class FetchIssuesCommand extends AbstractCommand
                   }
                 }
               }
-            }';
+            }
+            GRAPHQL;
 
-            $data = [];
+        foreach ($this->orgRepositories as $repository) {
+            $this->output->writeLn(['', 'Repository : ' . self::ORGANIZATION . '/' . $repository]);
+
             $issuesCount = 0;
-            do {
-                $afterCursor = $data['data']['repository']['issues']['pageInfo']['endCursor'] ?? '';
-                $data = $this->github->apiSearchGraphQL(sprintf($graphQL, $afterCursor));
-                $nodes = $data['data']['repository']['issues']['nodes'];
-                $issuesCount += count($nodes);
+            $variables = ['org' => self::ORGANIZATION, 'repo' => $repository];
 
-                foreach ($nodes as $node) {
+            foreach ($this->paginator->paginate($graphQL, $variables, 'repository.issues') as $page) {
+                $issuesCount += count($page['nodes']);
+
+                foreach ($page['nodes'] as $node) {
                     $author = $node['author'] ?? null;
                     $issues[] = [
                         'number' => $node['number'],
@@ -110,10 +111,10 @@ class FetchIssuesCommand extends AbstractCommand
                 }
 
                 $this->output->writeLn([
-                    'Repository : PrestaShop/' . $repository
-                    . ' > Status: ' . $issuesCount . ' / ' . $data['data']['repository']['issues']['totalCount']
+                    'Repository : ' . self::ORGANIZATION . '/' . $repository
+                    . ' > Status: ' . $issuesCount . ' / ' . $page['totalCount']
                     . ' - Total: ' . count($issues)]);
-            } while ($data['data']['repository']['issues']['pageInfo']['hasNextPage'] === true);
+            }
 
             file_put_contents(self::FILE_ISSUES, json_encode($issues, \JSON_PRETTY_PRINT));
         }

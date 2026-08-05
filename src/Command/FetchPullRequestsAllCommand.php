@@ -59,11 +59,10 @@ class FetchPullRequestsAllCommand extends AbstractCommand
             unlink(self::FILE_PULLREQUESTS_ALL);
         }
 
-        foreach ($this->orgRepositories as $repository) {
-            $this->output->writeLn(['', 'Repository : PrestaShop/' . $repository]);
-            $graphQL = 'query {
-              repository(name: "' . $repository . '", owner: "PrestaShop") {
-                pullRequests(first: 25, after: "%s", states: [OPEN, MERGED, CLOSED], orderBy: {field: CREATED_AT, direction: DESC}) {
+        $graphQL = <<<'GRAPHQL'
+            query ($org: String!, $repo: String!, $after: String) {
+              repository(name: $repo, owner: $org) {
+                pullRequests(first: 25, after: $after, states: [OPEN, MERGED, CLOSED], orderBy: {field: CREATED_AT, direction: DESC}) {
                   totalCount
                   pageInfo {
                     endCursor
@@ -96,17 +95,19 @@ class FetchPullRequestsAllCommand extends AbstractCommand
                   }
                 }
               }
-            }';
+            }
+            GRAPHQL;
 
-            $data = [];
+        foreach ($this->orgRepositories as $repository) {
+            $this->output->writeLn(['', 'Repository : ' . self::ORGANIZATION . '/' . $repository]);
+
             $pullRequestsCount = 0;
-            do {
-                $afterCursor = $data['data']['repository']['pullRequests']['pageInfo']['endCursor'] ?? '';
-                $data = $this->github->apiSearchGraphQL(sprintf($graphQL, $afterCursor));
-                $nodes = $data['data']['repository']['pullRequests']['nodes'];
-                $pullRequestsCount += count($nodes);
+            $variables = ['org' => self::ORGANIZATION, 'repo' => $repository];
 
-                foreach ($nodes as $node) {
+            foreach ($this->paginator->paginate($graphQL, $variables, 'repository.pullRequests') as $page) {
+                $pullRequestsCount += count($page['nodes']);
+
+                foreach ($page['nodes'] as $node) {
                     $reviewers = [];
                     foreach ($node['reviews']['nodes'] as $review) {
                         $reviewer = $review['author'] ?? null;
@@ -134,10 +135,10 @@ class FetchPullRequestsAllCommand extends AbstractCommand
                 }
 
                 $this->output->writeLn([
-                    'Repository : PrestaShop/' . $repository
-                    . ' > Status: ' . $pullRequestsCount . ' / ' . $data['data']['repository']['pullRequests']['totalCount']
+                    'Repository : ' . self::ORGANIZATION . '/' . $repository
+                    . ' > Status: ' . $pullRequestsCount . ' / ' . $page['totalCount']
                     . ' - Total: ' . count($pullRequests)]);
-            } while ($data['data']['repository']['pullRequests']['pageInfo']['hasNextPage'] === true);
+            }
 
             file_put_contents(self::FILE_PULLREQUESTS_ALL, json_encode($pullRequests, \JSON_PRETTY_PRINT));
         }

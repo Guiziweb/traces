@@ -17,6 +17,11 @@ use League\Flysystem\Filesystem;
 
 class Github
 {
+    private const MAX_ATTEMPTS = 5;
+
+    /** Seconds, multiplied by the attempt number. */
+    private const RETRY_DELAY = 2;
+
     /** @var Client */
     protected $client;
 
@@ -34,37 +39,57 @@ class Github
         }
     }
 
-    public function getClient(): Client
-    {
-        return $this->client;
-    }
-
-    public function apiSearchGraphQL(string $graphQLQuery): array
+    /**
+     * GitHub answers HTTP 200 with an `errors` key when a query is rejected.
+     *
+     * @param array<string, mixed> $variables
+     *
+     * @return array<string, mixed>
+     */
+    public function apiSearchGraphQL(string $graphQLQuery, array $variables = []): array
     {
         /** @var GraphQL $clientGraphQL */
         $clientGraphQL = $this->client->api('graphql');
-        do {
-            try {
-                $resultPage = $clientGraphQL->execute($graphQLQuery, []);
-            } catch (RuntimeException $e) {
-            }
-        } while (!isset($resultPage));
 
-        return $resultPage;
+        for ($attempt = 1; ; ++$attempt) {
+            try {
+                $resultPage = $clientGraphQL->execute($graphQLQuery, $variables);
+            } catch (RuntimeException $e) {
+                if ($attempt >= self::MAX_ATTEMPTS) {
+                    throw $e;
+                }
+                sleep(self::RETRY_DELAY * $attempt);
+
+                continue;
+            }
+
+            if (isset($resultPage['errors'])) {
+                throw new \RuntimeException(sprintf(
+                    'GraphQL query failed: %s',
+                    implode(', ', array_column($resultPage['errors'], 'message')),
+                ));
+            }
+
+            return $resultPage;
+        }
     }
 
-    public function getContributors(string $repository): array
+    /**
+     * @return array<array<string, mixed>>
+     */
+    public function getContributors(string $organization, string $repository): array
     {
         /** @var Repo $clientRepo */
         $clientRepo = $this->client->api('repo');
 
-        $repositoryArr = explode('/', $repository);
         $paginator = new ResultPager($this->client);
-        $response = $paginator->fetchAll($clientRepo, 'contributors', ['PrestaShop', $repository]);
 
-        return $response;
+        return $paginator->fetchAll($clientRepo, 'contributors', [$organization, $repository]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getUser(string $login): array
     {
         /** @var User $clientUser */
@@ -79,14 +104,15 @@ class Github
      *
      * @return array<array<string, mixed>>
      */
-    public function getRepoSecurityAdvisories(string $repository): array
+    public function getRepoSecurityAdvisories(string $organization, string $repository): array
     {
         $advisories = [];
         $page = 1;
         do {
             try {
                 $response = $this->client->getHttpClient()->get(sprintf(
-                    '/repos/PrestaShop/%s/security-advisories?per_page=100&page=%d',
+                    '/repos/%s/%s/security-advisories?per_page=100&page=%d',
+                    rawurlencode($organization),
                     rawurlencode($repository),
                     $page,
                 ));

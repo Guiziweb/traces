@@ -56,64 +56,63 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
             unlink(self::FILE_PULLREQUESTS);
         }
 
-        foreach ($this->orgRepositories as $repository) {
-            $this->output->writeLn(['', 'Repository : PrestaShop/' . $repository]);
-            $graphQL = 'query {
-          repository(name: "' . $repository . '", owner: "PrestaShop") {
-            pullRequests(first: 100, after: "%s", states:[MERGED], orderBy: {field: CREATED_AT, direction: DESC}) {
-              totalCount
-              pageInfo {
-                endCursor
-                hasNextPage
-              }
-              nodes {
-                number
-                title
-                body
-                state
-                author {
-                  login
-                }
-                milestone {
-                  title
-                }
-                repository {
-                  name
-                  owner {
-                    login
-                  }
-                }
-                createdAt
-                updatedAt
-                mergedAt,
-                commits {
+        $graphQL = <<<'GRAPHQL'
+            query ($org: String!, $repo: String!, $after: String) {
+              repository(name: $repo, owner: $org) {
+                pullRequests(first: 100, after: $after, states: [MERGED], orderBy: {field: CREATED_AT, direction: DESC}) {
                   totalCount
+                  pageInfo {
+                    endCursor
+                    hasNextPage
+                  }
+                  nodes {
+                    number
+                    title
+                    body
+                    state
+                    author {
+                      login
+                    }
+                    milestone {
+                      title
+                    }
+                    repository {
+                      name
+                      owner {
+                        login
+                      }
+                    }
+                    createdAt
+                    updatedAt
+                    mergedAt
+                    commits {
+                      totalCount
+                    }
+                  }
                 }
               }
             }
-          }
-        }';
+            GRAPHQL;
+
+        foreach ($this->orgRepositories as $repository) {
+            $this->output->writeLn(['', 'Repository : ' . self::ORGANIZATION . '/' . $repository]);
 
             $pullRequestsCount = 0;
-            $data = [];
-            do {
-                $afterCursor = $data['data']['repository']['pullRequests']['pageInfo']['endCursor'] ?? '';
+            $variables = ['org' => self::ORGANIZATION, 'repo' => $repository];
 
-                $data = $this->github->apiSearchGraphQL(sprintf($graphQL, $afterCursor));
-                $pullRequestsNodes = $data['data']['repository']['pullRequests']['nodes'];
-                $pullRequestsCount += count($pullRequestsNodes);
-                $pullRequests = array_merge($pullRequests, $pullRequestsNodes);
+            foreach ($this->paginator->paginate($graphQL, $variables, 'repository.pullRequests') as $page) {
+                $pullRequestsCount += count($page['nodes']);
+                $pullRequests = array_merge($pullRequests, $page['nodes']);
 
                 file_put_contents(self::FILE_PULLREQUESTS, json_encode([
                     'pullRequests' => $pullRequests,
-                    'endCursor' => $data['data']['repository']['pullRequests']['pageInfo']['endCursor'],
                 ], \JSON_PRETTY_PRINT));
 
                 $this->output->writeLn([
-                    'Repository : PrestaShop/' . $repository
-                    . ' > Status: ' . $pullRequestsCount . ' / ' . $data['data']['repository']['pullRequests']['totalCount']
+                    'Repository : ' . self::ORGANIZATION . '/' . $repository
+                    . ' > Status: ' . $pullRequestsCount . ' / ' . $page['totalCount']
                     . ' - Total: ' . count($pullRequests)]);
-            } while ($data['data']['repository']['pullRequests']['pageInfo']['hasNextPage'] === true);
+            }
         }
     }
 }

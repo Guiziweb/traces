@@ -49,33 +49,34 @@ class FetchRepositoriesCommand extends AbstractCommand
      */
     protected function fetchOrgRepositories(): array
     {
+        $graphQL = <<<'GRAPHQL'
+            query ($org: String!, $after: String) {
+              organization(login: $org) {
+                repositories(first: 100, after: $after, isFork: false, privacy: PUBLIC) {
+                  totalCount
+                  pageInfo {
+                    endCursor
+                    hasNextPage
+                  }
+                  nodes {
+                    isArchived
+                    name
+                  }
+                }
+              }
+            }
+            GRAPHQL;
+
         $repositories = [];
+        $pages = $this->paginator->paginate($graphQL, ['org' => self::ORGANIZATION], 'organization.repositories');
 
-        $graphQL = 'query {
-      organization(login: "PrestaShop") {
-        repositories(first: 100, after: "%s", isFork: false, privacy: PUBLIC) {
-          totalCount
-          pageInfo {
-            endCursor
-            hasNextPage
-          }
-          nodes {
-            isArchived
-            name
-          }
-        }
-      }
-    }';
-
-        do {
-            $afterCursor = $data['data']['organization']['repositories']['pageInfo']['endCursor'] ?? '';
-            $data = $this->github->apiSearchGraphQL(sprintf($graphQL, $afterCursor));
-            foreach ($data['data']['organization']['repositories']['nodes'] as $node) {
-                if (!$node['isArchived'] || in_array($node['name'], $this->configKeepedRepositories)) {
+        foreach ($pages as $page) {
+            foreach ($page['nodes'] as $node) {
+                if (!$node['isArchived'] || in_array($node['name'], $this->configKeepedRepositories, true)) {
                     $repositories[] = $node['name'];
                 }
             }
-        } while ($data['data']['organization']['repositories']['pageInfo']['hasNextPage'] === true);
+        }
 
         return $repositories;
     }

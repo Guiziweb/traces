@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Command;
 
 use PrestaShop\Traces\Service\Github;
+use PrestaShop\Traces\Service\GraphQLPaginator;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -13,6 +14,11 @@ use Symfony\Component\Yaml\Yaml;
 
 class AbstractCommand extends Command
 {
+    /**
+     * The GitHub organization every command reads from.
+     */
+    protected const ORGANIZATION = 'PrestaShop';
+
     protected const FILE_CONTRIBUTORS_COMMITS = 'contributors.json';
 
     protected const FILE_CONTRIBUTORS_PRS = 'contributors_prs.json';
@@ -282,6 +288,8 @@ class AbstractCommand extends Command
 
     protected Github $github;
 
+    protected GraphQLPaginator $paginator;
+
     protected OutputInterface $output;
 
     /** @var array<string> */
@@ -300,6 +308,7 @@ class AbstractCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->github = new Github(APPVAR_DIR, $input->getOption('ghtoken'));
+        $this->paginator = new GraphQLPaginator($this->github);
         $this->output = $output;
 
         return 0;
