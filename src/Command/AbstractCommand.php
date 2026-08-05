@@ -13,7 +13,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
-class AbstractCommand extends Command
+abstract class AbstractCommand extends Command
 {
     protected const FILE_CONTRIBUTORS_COMMITS = 'contributors.json';
 
@@ -39,33 +39,27 @@ class AbstractCommand extends Command
 
     protected const FILE_TOP_SECURITY = 'top_security.json';
 
-    protected Github $github;
-
-    protected GraphQLPaginator $paginator;
-
     protected OutputInterface $output;
 
     protected Configuration $configuration;
 
+    public function __construct(
+        protected readonly Github $github,
+        protected readonly GraphQLPaginator $paginator,
+        private readonly ConfigurationLoader $configurationLoader,
+    ) {
+        parent::__construct();
+    }
+
     protected function configure(): void
     {
-        $this
-            ->addOption(
-                'ghtoken',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
-            )
-            ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml');
+        $this->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->github = new Github(APPVAR_DIR, $input->getOption('ghtoken'));
-        $this->paginator = new GraphQLPaginator($this->github);
         $this->output = $output;
-        $this->configuration = (new ConfigurationLoader())->load($input->getOption('config'));
+        $this->configuration = $this->configurationLoader->load($input->getOption('config'));
 
         return 0;
     }

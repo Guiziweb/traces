@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace PrestaShop\Traces\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(
+    name: 'traces:fetch:issues',
+    description: 'Fetch issues (excluding pull requests) from Github',
+)]
 class FetchIssuesCommand extends AbstractCommand
 {
     /** @var array<string> */
@@ -16,9 +21,7 @@ class FetchIssuesCommand extends AbstractCommand
     protected function configure(): void
     {
         parent::configure();
-
-        $this->setName('traces:fetch:issues')
-            ->setDescription('Fetch issues (excluding pull requests) from Github')
+        $this
             ->addOption('repository', 'r', InputOption::VALUE_OPTIONAL, 'GitHub repository');
     }
 

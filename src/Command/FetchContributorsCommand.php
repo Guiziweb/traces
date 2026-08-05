@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace PrestaShop\Traces\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(
+    name: 'traces:fetch:contributors',
+    description: 'Fetch contributors from Github',
+)]
 class FetchContributorsCommand extends AbstractCommand
 {
     /** @var array<string> */
@@ -17,9 +22,7 @@ class FetchContributorsCommand extends AbstractCommand
     protected function configure(): void
     {
         parent::configure();
-
-        $this->setName('traces:fetch:contributors')
-            ->setDescription('Fetch contributors from Github')
+        $this
             ->addOption('repository', 'r', InputOption::VALUE_OPTIONAL, 'GitHub repository')
         ;
     }

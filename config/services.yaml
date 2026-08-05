@@ -1,0 +1,25 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    _instanceof:
+        Symfony\Component\Console\Command\Command:
+            tags: ['console.command']
+            public: true
+
+    PrestaShop\Traces\Config\:
+        resource: '../src/Config/*'
+
+    PrestaShop\Traces\Service\:
+        resource: '../src/Service/*'
+
+    PrestaShop\Traces\Service\Github:
+        arguments:
+            $cacheDir: '%traces.cache_dir%'
+            $ghtoken: '%traces.github_token%'
+
+    PrestaShop\Traces\Command\:
+        resource: '../src/Command/*Command.php'
+        public: true

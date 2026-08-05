@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Command;
 
 use DateTimeImmutable;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(
+    name: 'traces:generate:topsecurity',
+    description: 'Generate the security contributors leaderboard from fetched advisory credits',
+)]
 class GenerateTopSecurityCommand extends AbstractCommand
 {
     // Credits split into two families. `count` sums both — the leaderboard
@@ -21,9 +26,6 @@ class GenerateTopSecurityCommand extends AbstractCommand
     protected function configure(): void
     {
         parent::configure();
-
-        $this->setName('traces:generate:topsecurity')
-            ->setDescription('Generate the security contributors leaderboard from fetched advisory credits');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

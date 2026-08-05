@@ -1,37 +1,24 @@
 #!/usr/bin/env php
 <?php
-require_once __DIR__ . '/../vendor/autoload.php';
 
-use PrestaShop\Traces\Command\FetchContributorsCommand;
-use PrestaShop\Traces\Command\FetchIssuesCommand;
-use PrestaShop\Traces\Command\FetchPullRequestsAllCommand;
-use PrestaShop\Traces\Command\FetchPullRequestsMergedCommand;
-use PrestaShop\Traces\Command\FetchRepositoriesCommand;
-use PrestaShop\Traces\Command\FetchSecurityAdvisoriesCommand;
-use PrestaShop\Traces\Command\GenerateContributorsCommand;
-use PrestaShop\Traces\Command\GenerateNewContributorsCommand;
-use PrestaShop\Traces\Command\GenerateTopSecurityCommand;
-use PrestaShop\Traces\Command\GenerateTopStatsCommand;
+declare(strict_types=1);
+
+use PrestaShop\Traces\ContainerFactory;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Dotenv\Dotenv;
 
+require_once __DIR__ . '/../vendor/autoload.php';
 
-define('APPVAR_DIR', dirname(__DIR__) . '/var');
+$projectDir = dirname(__DIR__);
 
-if (file_exists(__DIR__.'/../.env')) {
-    $dotenv = new Dotenv();
-    $dotenv->load(__DIR__.'/../.env');
+if (file_exists($projectDir . '/.env')) {
+    (new Dotenv())->load($projectDir . '/.env');
 }
 
-$app = new Application();
-$app->addCommand(new FetchContributorsCommand());
-$app->addCommand(new FetchIssuesCommand());
-$app->addCommand(new FetchPullRequestsAllCommand());
-$app->addCommand(new FetchPullRequestsMergedCommand());
-$app->addCommand(new FetchRepositoriesCommand());
-$app->addCommand(new FetchSecurityAdvisoriesCommand());
-$app->addCommand(new GenerateContributorsCommand());
-$app->addCommand(new GenerateNewContributorsCommand());
-$app->addCommand(new GenerateTopSecurityCommand());
-$app->addCommand(new GenerateTopStatsCommand());
-$app->run();
+$container = ContainerFactory::create($projectDir, $_ENV['GH_TOKEN'] ?? null);
+
+$application = new Application('traces');
+foreach (array_keys($container->findTaggedServiceIds('console.command')) as $id) {
+    $application->addCommand($container->get($id));
+}
+$application->run();

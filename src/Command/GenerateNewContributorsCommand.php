@@ -5,19 +5,21 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Command;
 
 use DateTime;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(
+    name: 'traces:generate:newcontributors',
+    description: 'Generate New Contributors from Merged PRs and list of contributors',
+)]
 class GenerateNewContributorsCommand extends AbstractCommand
 {
     protected function configure(): void
     {
         parent::configure();
-
         $this
-            ->setName('traces:generate:newcontributors')
-            ->setDescription('Generate New Contributors from Merged PRs and list of contributors')
             ->addOption(
                 'limitNew',
                 null,
