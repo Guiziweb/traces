@@ -15,8 +15,8 @@ services:
     PrestaShop\Traces\Config\:
         resource: '../src/Config/*'
 
-    PrestaShop\Traces\Service\:
-        resource: '../src/Service/*'
+    PrestaShop\Traces\Api\:
+        resource: '../src/Api/*'
 
     PrestaShop\Traces\Model\:
         resource: '../src/Model/*'
@@ -24,10 +24,13 @@ services:
     PrestaShop\Traces\Storage\:
         resource: '../src/Storage/*'
 
-    PrestaShop\Traces\Service\Github:
+    PrestaShop\Traces\Api\GithubClientFactory:
         arguments:
             $cacheDir: '%traces.cache_dir%'
             $ghtoken: '%traces.github_token%'
+
+    Symfony\Component\Clock\ClockInterface:
+        class: Symfony\Component\Clock\NativeClock
 
     PrestaShop\Traces\Storage\JsonStore:
         arguments:

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PrestaShop\Traces\Service;
+namespace PrestaShop\Traces\Api;
 
 use Generator;
 use RuntimeException;
 
 class GraphQLPaginator
 {
-    public function __construct(private readonly Github $github)
+    public function __construct(private readonly GraphQLClient $client)
     {
     }
 
@@ -24,7 +24,7 @@ class GraphQLPaginator
         $after = null;
 
         do {
-            $response = $this->github->apiSearchGraphQL($query, $variables + ['after' => $after]);
+            $response = $this->client->execute($query, $variables + ['after' => $after]);
             $page = $this->extractConnection($response, $connection);
 
             yield [

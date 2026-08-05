@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Command;
 
 use PrestaShop\Traces\Aggregator\ContributorAggregator;
+use PrestaShop\Traces\Api\GraphQLPaginator;
+use PrestaShop\Traces\Api\RestClient;
 use PrestaShop\Traces\Config\Configuration;
 use PrestaShop\Traces\Config\ConfigurationLoader;
 use PrestaShop\Traces\Model\MergedPullRequestMapper;
-use PrestaShop\Traces\Service\Github;
-use PrestaShop\Traces\Service\GraphQLPaginator;
 use PrestaShop\Traces\Storage\JsonStore;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -23,7 +23,7 @@ abstract class AbstractCommand extends Command
     protected Configuration $configuration;
 
     public function __construct(
-        protected readonly Github $github,
+        protected readonly RestClient $rest,
         protected readonly GraphQLPaginator $paginator,
         protected readonly JsonStore $store,
         protected readonly MergedPullRequestMapper $mapper,

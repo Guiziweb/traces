@@ -109,7 +109,7 @@ class FetchContributorsCommand extends AbstractCommand
         foreach ($this->orgRepositories as $repository) {
             $section = $this->configuration->categoryOf($repository);
 
-            $contributors = $this->github->getContributors($this->configuration->organization, $repository);
+            $contributors = $this->rest->getContributors($this->configuration->organization, $repository);
             foreach ($contributors as $contributor) {
                 $ghLogin = $contributor['login'];
                 // skip user if excluded
@@ -117,7 +117,7 @@ class FetchContributorsCommand extends AbstractCommand
                     continue;
                 }
                 if (!array_key_exists($ghLogin, $users)) {
-                    $user = $this->github->getUser($ghLogin);
+                    $user = $this->rest->getUser($ghLogin);
                     $userEmail = $user['email'];
 
                     // Clean up response if whitelist is defined

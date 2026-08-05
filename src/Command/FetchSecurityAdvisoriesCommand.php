@@ -51,7 +51,7 @@ class FetchSecurityAdvisoriesCommand extends AbstractCommand
         $this->store->remove(DataFile::SecurityAdvisories);
 
         foreach ($this->orgRepositories as $repository) {
-            $nodes = $this->github->getRepoSecurityAdvisories($this->configuration->organization, $repository);
+            $nodes = $this->rest->getRepoSecurityAdvisories($this->configuration->organization, $repository);
 
             foreach ($nodes as $node) {
                 // Withdrawn advisories no longer stand
