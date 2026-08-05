@@ -1,19 +1,35 @@
+.PHONY: qa cs cs-fix stan test clean generate
+
+qa: cs stan test
+
+cs:
+	vendor/bin/ecs check
+
+cs-fix:
+	vendor/bin/ecs check --fix
+
+stan:
+	vendor/bin/phpstan analyse -c phpstan.neon.dist
+
+test:
+	vendor/bin/phpunit
+
 clean:
-	rm contributors.json
-	rm contributors_prs.json
-	rm gh_loginsWOCompany.json
-	rm gh_pullrequests.json
-	rm gh_repositories.json
-	rm newcontributors.json
-	rm topcompanies.json
-	rm topcompanies_prs.json
-	rm gh_issues.json
-	rm gh_pullrequests_all.json
-	rm top_reviewers.json
-	rm top_issues.json
-	rm top_pullrequests.json
-	rm gh_security_advisories.json
-	rm top_security.json
+	rm -f contributors.json
+	rm -f contributors_prs.json
+	rm -f gh_loginsWOCompany.json
+	rm -f gh_pullrequests.json
+	rm -f gh_repositories.json
+	rm -f newcontributors.json
+	rm -f topcompanies.json
+	rm -f topcompanies_prs.json
+	rm -f gh_issues.json
+	rm -f gh_pullrequests_all.json
+	rm -f top_reviewers.json
+	rm -f top_issues.json
+	rm -f top_pullrequests.json
+	rm -f gh_security_advisories.json
+	rm -f top_security.json
 
 generate:
 	php bin/console traces:fetch:repositories --config="./config.dist.yml"
