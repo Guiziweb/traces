@@ -64,7 +64,7 @@ class GenerateNewContributorsCommand extends AbstractCommand
 
             // Exclude some users (mostly bots)
             if (empty($pullRequest['author']['login']) ||
-                (!$this->configKeepExcludedUsers && in_array($pullRequest['author']['login'], $this->configExclusions, true))) {
+                ($this->configuration->isExcluded($pullRequest['author']['login']))) {
                 continue;
             }
 

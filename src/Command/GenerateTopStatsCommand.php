@@ -230,7 +230,7 @@ class GenerateTopStatsCommand extends AbstractCommand
             if ($counts[$login] <= 0) {
                 continue;
             }
-            if (!$this->configKeepExcludedUsers && in_array($login, $this->configExclusions, true)) {
+            if ($this->configuration->isExcluded($login)) {
                 continue;
             }
             $identity = $this->resolveIdentity($login, $contributors, $identities);

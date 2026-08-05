@@ -89,10 +89,10 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
             GRAPHQL;
 
         foreach ($this->orgRepositories as $repository) {
-            $this->output->writeLn(['', 'Repository : ' . $this->configOrganization . '/' . $repository]);
+            $this->output->writeLn(['', 'Repository : ' . $this->configuration->organization . '/' . $repository]);
 
             $pullRequestsCount = 0;
-            $variables = ['org' => $this->configOrganization, 'repo' => $repository];
+            $variables = ['org' => $this->configuration->organization, 'repo' => $repository];
 
             foreach ($this->paginator->paginate($graphQL, $variables, 'repository.pullRequests') as $page) {
                 $pullRequestsCount += count($page['nodes']);
@@ -103,7 +103,7 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
                 ], \JSON_PRETTY_PRINT));
 
                 $this->output->writeLn([
-                    'Repository : ' . $this->configOrganization . '/' . $repository
+                    'Repository : ' . $this->configuration->organization . '/' . $repository
                     . ' > Status: ' . $pullRequestsCount . ' / ' . $page['totalCount']
                     . ' - Total: ' . count($pullRequests)]);
             }

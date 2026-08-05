@@ -150,7 +150,7 @@ class GenerateTopSecurityCommand extends AbstractCommand
         $items = [];
         $rank = 1;
         foreach ($logins as $login) {
-            if (!$this->configKeepExcludedUsers && in_array($login, $this->configExclusions, true)) {
+            if ($this->configuration->isExcluded($login)) {
                 continue;
             }
             $contributor = isset($contributors[$login]) && is_array($contributors[$login]) ? $contributors[$login] : [];

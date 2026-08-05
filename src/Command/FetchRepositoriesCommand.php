@@ -59,11 +59,11 @@ class FetchRepositoriesCommand extends AbstractCommand
             GRAPHQL;
 
         $repositories = [];
-        $pages = $this->paginator->paginate($graphQL, ['org' => $this->configOrganization], 'organization.repositories');
+        $pages = $this->paginator->paginate($graphQL, ['org' => $this->configuration->organization], 'organization.repositories');
 
         foreach ($pages as $page) {
             foreach ($page['nodes'] as $node) {
-                if (!$node['isArchived'] || in_array($node['name'], $this->configKeepedRepositories, true)) {
+                if (!$node['isArchived'] || in_array($node['name'], $this->configuration->keptRepositories, true)) {
                     $repositories[] = $node['name'];
                 }
             }

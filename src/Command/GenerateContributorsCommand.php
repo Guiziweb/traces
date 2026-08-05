@@ -47,7 +47,7 @@ class GenerateContributorsCommand extends AbstractCommand
             $contributors[$key]['mergedPullRequests'] = 0;
             $contributors[$key]['mergedPullRequestsByYear'] = [];
 
-            foreach (array_keys(self::REPOSITORIES_CATEGORIES) as $section) {
+            foreach (array_keys($this->configuration->repositoryCategories) as $section) {
                 $contributors[$key]['categories'][$section] = [
                     'total' => 0,
                     'byYear' => [],
@@ -79,7 +79,7 @@ class GenerateContributorsCommand extends AbstractCommand
 
             // Is a user a bot ?
             $authorLogin = $pullRequestData['author']['login'] ?? '';
-            if (!$this->configKeepExcludedUsers && in_array($authorLogin, $this->configExclusions, true)) {
+            if ($this->configuration->isExcluded($authorLogin)) {
                 ++$numPRRemoved;
 
                 continue;
@@ -98,13 +98,7 @@ class GenerateContributorsCommand extends AbstractCommand
 
             $yearMerged = date('Y', $mergedAt);
             $repository = $pullRequestData['repository']['name'];
-            $section = array_reduce(
-                array_keys(self::REPOSITORIES_CATEGORIES),
-                function (string $carry, string $item) use ($repository): string {
-                    return in_array($repository, self::REPOSITORIES_CATEGORIES[$item], true) ? $item : $carry;
-                },
-                'others',
-            );
+            $section = $this->configuration->categoryOf($repository);
 
             self::bumpPair(
                 $contributors[$authorLogin]['mergedPullRequests'],

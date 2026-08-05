@@ -96,7 +96,7 @@ class FetchContributorsCommand extends AbstractCommand
          */
         $users = [];
         $categories = [];
-        foreach (self::REPOSITORIES_CATEGORIES as $section => $repositories) {
+        foreach ($this->configuration->repositoryCategories as $section => $repositories) {
             $categories[$section] = [
                 'total' => 0,
                 'repositories' => [],
@@ -109,15 +109,13 @@ class FetchContributorsCommand extends AbstractCommand
         $progressBar = new ProgressBar($this->output, count($this->orgRepositories));
         $progressBar->start();
         foreach ($this->orgRepositories as $repository) {
-            $section = array_reduce(array_keys(self::REPOSITORIES_CATEGORIES), function ($carry, $item) use ($repository) {
-                return in_array($repository, self::REPOSITORIES_CATEGORIES[$item]) ? $item : $carry;
-            }, 'others');
+            $section = $this->configuration->categoryOf($repository);
 
-            $contributors = $this->github->getContributors($this->configOrganization, $repository);
+            $contributors = $this->github->getContributors($this->configuration->organization, $repository);
             foreach ($contributors as $contributor) {
                 $ghLogin = $contributor['login'];
                 // skip user if excluded
-                if (!$this->configKeepExcludedUsers && in_array($ghLogin, $this->configExclusions, true)) {
+                if ($this->configuration->isExcluded($ghLogin)) {
                     continue;
                 }
                 if (!array_key_exists($ghLogin, $users)) {
@@ -125,20 +123,20 @@ class FetchContributorsCommand extends AbstractCommand
                     $userEmail = $user['email'];
 
                     // Clean up response if whitelist is defined
-                    if (!empty($this->configFieldsWhitelist)) {
-                        $user = array_intersect_key($user, $this->configFieldsWhitelist);
+                    if (!empty($this->configuration->fieldsWhitelist)) {
+                        $user = array_intersect_key($user, $this->configuration->fieldsWhitelist);
                     }
 
                     // Add mail domain if setting enabled
-                    if ($this->configExtractEmailDomain) {
+                    if ($this->configuration->extractEmailDomain) {
                         $user['email_domain'] = empty($userEmail)
                             ? ''
                             : substr($userEmail, strpos($userEmail, '@') + 1);
                     }
 
                     // Add exclusion property if setting enabled
-                    if ($this->configKeepExcludedUsers) {
-                        $user['excluded'] = in_array($ghLogin, $this->configExclusions, true);
+                    if ($this->configuration->keepExcludedUsers) {
+                        $user['excluded'] = in_array($ghLogin, $this->configuration->exclusions, true);
                     }
 
                     // Fixed scheme for blog
