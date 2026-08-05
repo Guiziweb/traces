@@ -10,6 +10,7 @@ final readonly class MergedPullRequest
         public string $authorLogin,
         public string $repository,
         public string $year,
+        public string $mergedAt = '',
     ) {
     }
 }

@@ -28,6 +28,6 @@ final readonly class MergedPullRequestMapper
             return null;
         }
 
-        return new MergedPullRequest($authorLogin, $repository, date('Y', $mergedAt));
+        return new MergedPullRequest($authorLogin, $repository, date('Y', $mergedAt), (string) $node['mergedAt']);
     }
 }

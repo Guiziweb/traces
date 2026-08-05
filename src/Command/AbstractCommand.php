@@ -8,6 +8,7 @@ use Guiziweb\Traces\Aggregator\ActivityAggregator;
 use Guiziweb\Traces\Aggregator\CommitsAggregator;
 use Guiziweb\Traces\Aggregator\ContributorAggregator;
 use Guiziweb\Traces\Aggregator\IdentityResolver;
+use Guiziweb\Traces\Aggregator\NewContributorsAggregator;
 use Guiziweb\Traces\Aggregator\RankingBuilder;
 use Guiziweb\Traces\Aggregator\SecurityRankingBuilder;
 use Guiziweb\Traces\Api\GraphQLPaginator;
@@ -44,6 +45,7 @@ abstract class AbstractCommand extends Command
         protected readonly CommitsAggregator $commitsAggregator,
         protected readonly ContributorProfileMapper $profileMapper,
         protected readonly IdentityResolver $identityResolver,
+        protected readonly NewContributorsAggregator $newContributorsAggregator,
         protected readonly RankingBuilder $rankingBuilder,
         protected readonly SecurityRankingBuilder $securityRankingBuilder,
         private readonly ConfigurationLoader $configurationLoader,

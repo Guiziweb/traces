@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Guiziweb\Traces\Command;
 
-use DateTime;
 use Guiziweb\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
@@ -21,13 +20,7 @@ class GenerateNewContributorsCommand extends AbstractCommand
     {
         parent::configure();
         $this
-            ->addOption(
-                'limitNew',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '',
-                10,
-            )
+            ->addOption('limitNew', null, InputOption::VALUE_OPTIONAL, '', 10)
         ;
     }
 
@@ -35,70 +28,31 @@ class GenerateNewContributorsCommand extends AbstractCommand
     {
         parent::execute($input, $output);
 
-        $data = $this->store->read(DataFile::PullRequests);
-        $pullRequests = $data['pullRequests'];
-
         $contributors = $this->store->read(DataFile::Contributors);
 
-        // To get new contributors we check the first contribution PR date, and sort by first contribution date
-        $newContributors = [];
-        foreach ($pullRequests as $pullRequest) {
-            if ($pullRequest['state'] !== 'MERGED' || empty($pullRequest['mergedAt'])) {
-                continue;
-            }
+        $pullRequests = [];
+        foreach ($this->store->read(DataFile::PullRequests)['pullRequests'] as $node) {
+            $pullRequest = $this->mapper->fromStored($node);
 
-            // Exclude some users (mostly bots)
-            if (empty($pullRequest['author']['login']) ||
-                ($this->configuration->isExcluded($pullRequest['author']['login']))) {
-                continue;
-            }
-
-            $login = $pullRequest['author']['login'];
-            if (!isset($contributors[$login])) {
-                continue;
-            }
-
-            $mergedAt = $pullRequest['mergedAt'];
-            if (!isset($newContributors[$login])) {
-                $contributor = $contributors[$login];
-                $newContributors[$login] = [
-                    'login' => $login,
-                    'name' => $contributor['name'],
-                    'avatar_url' => $contributor['avatar_url'],
-                    'html_url' => $contributor['html_url'],
-                    'contributions' => $contributor['contributions'],
-                    'firstContributionAt' => $mergedAt,
-                ];
-            } else {
-                $firstContributionAt = new DateTime($newContributors[$login]['firstContributionAt']);
-                $prMergedAt = new DateTime($mergedAt);
-                if ($prMergedAt < $firstContributionAt) {
-                    $newContributors[$login]['firstContributionAt'] = $mergedAt;
-                }
+            if ($pullRequest !== null) {
+                $pullRequests[] = $pullRequest;
             }
         }
 
-        // Now that we have all the contributors and their first contribution we sort them to get the most recent ones
-        uasort($newContributors, function ($userA, $userB) {
-            $firstContributionA = new DateTime($userA['firstContributionAt']);
-            $firstContributionB = new DateTime($userB['firstContributionAt']);
-            if ($firstContributionA > $firstContributionB) {
-                return -1;
-            }
-
-            return 1;
-        });
-
-        $optionLimitNew = (int) $input->getOption('limitNew');
-        $lastNewContributors = array_slice(
-            $newContributors,
-            0,
-            $optionLimitNew,
-            true,
+        $newcomers = $this->newContributorsAggregator->aggregate(
+            $pullRequests,
+            $contributors,
+            $this->configuration,
+            (int) $input->getOption('limitNew'),
         );
-        $this->store->write(DataFile::NewContributors, $lastNewContributors);
 
-        $output->writeLn('Generated ' . count($lastNewContributors) . ' new contributors (picked among ' . count($contributors) . ').');
+        $this->store->write(DataFile::NewContributors, $newcomers);
+
+        $this->output->writeLn(sprintf(
+            'Generated %d new contributors (picked among %d).',
+            count($newcomers),
+            count($contributors),
+        ));
 
         return 0;
     }
