@@ -54,34 +54,21 @@ class GenerateContributorsCommand extends AbstractCommand
 
         $numPRRemoved = 0;
         foreach ($data as $pullRequestData) {
-            // Is the PR is not merged ?
-            if ($pullRequestData['state'] !== 'MERGED') {
+            $pullRequest = $this->mapper->fromStored($pullRequestData);
+
+            if ($pullRequest === null || $this->configuration->isExcluded($pullRequest->authorLogin)) {
                 ++$numPRRemoved;
 
                 continue;
             }
 
-            // Is a user a bot ?
-            $authorLogin = $pullRequestData['author']['login'] ?? '';
-            if ($this->configuration->isExcluded($authorLogin)) {
-                ++$numPRRemoved;
-
-                continue;
-            }
-
+            $authorLogin = $pullRequest->authorLogin;
             if (!isset($contributors[$authorLogin])) {
                 continue;
             }
 
-            $mergedAt = strtotime($pullRequestData['mergedAt'] ?? '');
-            if ($mergedAt === false) {
-                ++$numPRRemoved;
-
-                continue;
-            }
-
-            $yearMerged = date('Y', $mergedAt);
-            $repository = $pullRequestData['repository']['name'];
+            $yearMerged = $pullRequest->year;
+            $repository = $pullRequest->repository;
             $section = $this->configuration->categoryOf($repository);
 
             self::bumpPair(

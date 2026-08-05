@@ -6,6 +6,7 @@ namespace PrestaShop\Traces\Command;
 
 use PrestaShop\Traces\Config\Configuration;
 use PrestaShop\Traces\Config\ConfigurationLoader;
+use PrestaShop\Traces\Model\MergedPullRequestMapper;
 use PrestaShop\Traces\Service\Github;
 use PrestaShop\Traces\Service\GraphQLPaginator;
 use PrestaShop\Traces\Storage\JsonStore;
@@ -24,6 +25,7 @@ abstract class AbstractCommand extends Command
         protected readonly Github $github,
         protected readonly GraphQLPaginator $paginator,
         protected readonly JsonStore $store,
+        protected readonly MergedPullRequestMapper $mapper,
         private readonly ConfigurationLoader $configurationLoader,
     ) {
         parent::__construct();
