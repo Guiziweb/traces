@@ -80,8 +80,11 @@ class FetchIssuesCommand extends AbstractCommand
             }
             GRAPHQL;
 
+        $progress = new RepositoryProgress($this->output, count($this->orgRepositories));
+        $progress->start();
+
         foreach ($this->orgRepositories as $repository) {
-            $this->output->writeLn(['', 'Repository : ' . $this->configuration->organization . '/' . $repository]);
+            $progress->startRepository($repository);
 
             $issuesCount = 0;
             $variables = ['org' => $this->configuration->organization, 'repo' => $repository];
@@ -93,13 +96,14 @@ class FetchIssuesCommand extends AbstractCommand
                     $issues[] = $this->issueMapper->fromNode($node);
                 }
 
-                $this->output->writeLn([
-                    'Repository : ' . $this->configuration->organization . '/' . $repository
-                    . ' > Status: ' . $issuesCount . ' / ' . $page['totalCount']
-                    . ' - Total: ' . count($issues)]);
+                $progress->page($repository, $issuesCount, $page['totalCount']);
             }
+
+            $progress->advance();
 
             $this->store->write(DataFile::Issues, $issues);
         }
+
+        $progress->finish();
     }
 }

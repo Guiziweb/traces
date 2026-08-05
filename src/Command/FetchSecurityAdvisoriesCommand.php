@@ -50,7 +50,12 @@ class FetchSecurityAdvisoriesCommand extends AbstractCommand
         $advisories = [];
         $this->store->remove(DataFile::SecurityAdvisories);
 
+        $progress = new RepositoryProgress($this->output, count($this->orgRepositories));
+        $progress->start();
+
         foreach ($this->orgRepositories as $repository) {
+            $progress->startRepository($repository);
+
             $nodes = $this->rest->getRepoSecurityAdvisories($this->configuration->organization, $repository);
 
             foreach ($nodes as $node) {
@@ -61,11 +66,11 @@ class FetchSecurityAdvisoriesCommand extends AbstractCommand
                 }
             }
 
-            $this->output->writeLn([
-                'Repository : ' . $this->configuration->organization . '/' . $repository
-                . ' > Advisories: ' . count($nodes)
-                . ' - Total: ' . count($advisories)]);
+            $progress->page($repository, count($nodes), count($advisories));
+            $progress->advance();
         }
+
+        $progress->finish();
 
         $this->store->write(DataFile::SecurityAdvisories, $advisories);
     }

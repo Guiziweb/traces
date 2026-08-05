@@ -84,8 +84,11 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
             }
             GRAPHQL;
 
+        $progress = new RepositoryProgress($this->output, count($this->orgRepositories));
+        $progress->start();
+
         foreach ($this->orgRepositories as $repository) {
-            $this->output->writeLn(['', 'Repository : ' . $this->configuration->organization . '/' . $repository]);
+            $progress->startRepository($repository);
 
             $pullRequestsCount = 0;
             $variables = ['org' => $this->configuration->organization, 'repo' => $repository];
@@ -98,11 +101,12 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
                     'pullRequests' => $pullRequests,
                 ]);
 
-                $this->output->writeLn([
-                    'Repository : ' . $this->configuration->organization . '/' . $repository
-                    . ' > Status: ' . $pullRequestsCount . ' / ' . $page['totalCount']
-                    . ' - Total: ' . count($pullRequests)]);
+                $progress->page($repository, $pullRequestsCount, $page['totalCount']);
             }
+
+            $progress->advance();
         }
+
+        $progress->finish();
     }
 }
