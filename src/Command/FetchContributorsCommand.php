@@ -74,7 +74,6 @@ class FetchContributorsCommand extends AbstractCommand
      *    name: string,
      *    company: string,
      *    blog: string,
-     *    location: string,
      *    location: string|null,
      *    email_domain: string,
      *    contributions: int,

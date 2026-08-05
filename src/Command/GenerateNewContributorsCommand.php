@@ -56,10 +56,10 @@ class GenerateNewContributorsCommand extends AbstractCommand
 
         $this->fetchConfiguration($input->getOption('config'));
 
-        $data = json_decode(file_get_contents(self::FILE_PULLREQUESTS), true);
+        $data = json_decode(file_get_contents(self::FILE_PULLREQUESTS) ?: '', true);
         $pullRequests = $data['pullRequests'];
 
-        $contributors = json_decode(file_get_contents(self::FILE_CONTRIBUTORS_COMMITS), true);
+        $contributors = json_decode(file_get_contents(self::FILE_CONTRIBUTORS_COMMITS) ?: '', true);
 
         // To get new contributors we check the first contribution PR date, and sort by first contribution date
         $newContributors = [];
