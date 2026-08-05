@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Command;
 
 use DateTimeImmutable;
+use PrestaShop\Traces\Aggregator\YearlyCounter;
 use PrestaShop\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
@@ -52,41 +53,6 @@ class GenerateTopStatsCommand extends AbstractCommand
     }
 
     /**
-     * Increments a scalar counter AND its parallel year map (additive-strict pattern).
-     *
-     * @param array<string, int> $byYear
-     */
-    private static function bumpPair(int &$scalar, array &$byYear, string $year): void
-    {
-        ++$scalar;
-        if (!isset($byYear[$year])) {
-            $byYear[$year] = 0;
-            krsort($byYear);
-        }
-        ++$byYear[$year];
-    }
-
-    /**
-     * Increments the scalar counter unconditionally, and bumps the year map only
-     * if $rawDate parses to a valid timestamp. An empty/malformed date must NOT
-     * fall back to "now" — that would silently misattribute old items to the
-     * current year and corrupt the byYear breakdown. Skipping the year bump
-     * (while still counting the scalar) keeps totals correct and honest.
-     *
-     * @param array<string, int> $byYear
-     */
-    private static function bumpPairFromDate(int &$scalar, array &$byYear, ?string $rawDate): void
-    {
-        $ts = ($rawDate !== null && $rawDate !== '') ? strtotime($rawDate) : false;
-        if ($ts === false) {
-            ++$scalar;
-
-            return;
-        }
-        self::bumpPair($scalar, $byYear, date('Y', $ts));
-    }
-
-    /**
      * @param array<array{number:int, login:string|null, name:string|null, avatar_url:string|null, html_url:string|null, createdAt:string|null, reviewers:array<array{login:string, name:string|null, avatar_url:string|null, html_url:string|null, submittedAt:string|null}>}> $pullRequests
      * @param array<array{number:int, login:string|null, name:string|null, avatar_url:string|null, html_url:string|null, repository:string, createdAt:string|null}> $issues
      *
@@ -108,7 +74,7 @@ class GenerateTopStatsCommand extends AbstractCommand
                     $pullRequestsOpened[$author] = 0;
                     $pullRequestsOpenedByYear[$author] = [];
                 }
-                self::bumpPairFromDate($pullRequestsOpened[$author], $pullRequestsOpenedByYear[$author], $pullRequest['createdAt'] ?? null);
+                YearlyCounter::bumpFromDate($pullRequestsOpened[$author], $pullRequestsOpenedByYear[$author], $pullRequest['createdAt'] ?? null);
             }
             // deleted/null author) — only self-reviews are excluded.
             foreach ($pullRequest['reviewers'] as $reviewer) {
@@ -120,7 +86,7 @@ class GenerateTopStatsCommand extends AbstractCommand
                     $reviews[$reviewerLogin] = 0;
                     $reviewsByYear[$reviewerLogin] = [];
                 }
-                self::bumpPairFromDate($reviews[$reviewerLogin], $reviewsByYear[$reviewerLogin], $reviewer['submittedAt'] ?? null);
+                YearlyCounter::bumpFromDate($reviews[$reviewerLogin], $reviewsByYear[$reviewerLogin], $reviewer['submittedAt'] ?? null);
             }
         }
 
@@ -131,7 +97,7 @@ class GenerateTopStatsCommand extends AbstractCommand
                     $issuesOpened[$author] = 0;
                     $issuesOpenedByYear[$author] = [];
                 }
-                self::bumpPairFromDate($issuesOpened[$author], $issuesOpenedByYear[$author], $issue['createdAt'] ?? null);
+                YearlyCounter::bumpFromDate($issuesOpened[$author], $issuesOpenedByYear[$author], $issue['createdAt'] ?? null);
             }
         }
 

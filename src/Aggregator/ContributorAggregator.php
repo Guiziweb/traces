@@ -30,7 +30,7 @@ final readonly class ContributorAggregator
             $year = $pullRequest->year;
             $section = $configuration->categoryOf($repository);
 
-            self::bumpPair(
+            YearlyCounter::bump(
                 $contributors[$login]['mergedPullRequests'],
                 $contributors[$login]['mergedPullRequestsByYear'],
                 $year,
@@ -39,7 +39,7 @@ final readonly class ContributorAggregator
             self::bumpRepository($contributors[$login], $repository, $year);
 
             $category = &$contributors[$login]['categories'][$section];
-            self::bumpPair($category['total'], $category['byYear'], $year);
+            YearlyCounter::bump($category['total'], $category['byYear'], $year);
             self::bumpRepository($category, $repository, $year);
             unset($category);
         }
@@ -106,23 +106,6 @@ final readonly class ContributorAggregator
             $holder['repositoriesByYear'][$repository] = [];
         }
 
-        self::bumpPair($holder['repositories'][$repository], $holder['repositoriesByYear'][$repository], $year);
-    }
-
-    /**
-     * Increments a scalar counter AND its parallel year map (additive-strict pattern).
-     *
-     * @param array<string, int> $byYear
-     */
-    private static function bumpPair(int &$scalar, array &$byYear, string $year): void
-    {
-        ++$scalar;
-
-        if (!isset($byYear[$year])) {
-            $byYear[$year] = 0;
-            krsort($byYear);
-        }
-
-        ++$byYear[$year];
+        YearlyCounter::bump($holder['repositories'][$repository], $holder['repositoriesByYear'][$repository], $year);
     }
 }
