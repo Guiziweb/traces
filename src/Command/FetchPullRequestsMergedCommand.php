@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Guiziweb\Traces\Command;
 
 use Guiziweb\Traces\Api\Connection;
+use Guiziweb\Traces\Console\RepositoryProgress;
 use Guiziweb\Traces\Storage\DataFile;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
@@ -97,10 +98,6 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
                 $pullRequestsCount += count($page['nodes']);
                 $pullRequests = array_merge($pullRequests, $page['nodes']);
 
-                $this->store->write(DataFile::PullRequests, [
-                    'pullRequests' => $pullRequests,
-                ]);
-
                 $progress->page($repository, $pullRequestsCount, $page['totalCount']);
             }
 
@@ -108,5 +105,7 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
         }
 
         $progress->finish();
+
+        $this->store->write(DataFile::PullRequests, ['pullRequests' => $pullRequests]);
     }
 }
