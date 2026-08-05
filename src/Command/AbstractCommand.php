@@ -21,10 +21,6 @@ class AbstractCommand extends Command
 
     protected const FILE_REPOSITORIES = 'gh_repositories.json';
 
-    protected const FILE_TOP_COMPANIES = 'topcompanies.json';
-
-    protected const FILE_TOP_COMPANIES_PRS = 'topcompanies_prs.json';
-
     protected const FILE_NEW_CONTRIBUTORS = 'newcontributors.json';
 
     protected const FILE_ISSUES = 'gh_issues.json';
@@ -40,10 +36,6 @@ class AbstractCommand extends Command
     protected const FILE_SECURITY_ADVISORIES = 'gh_security_advisories.json';
 
     protected const FILE_TOP_SECURITY = 'top_security.json';
-
-    protected const FILE_GHLOGIN_WO_COMPANY = 'gh_loginsWOCompany.json';
-
-    protected const FILE_DATA_COMPANIES = 'var/data/companies.json';
 
     protected const REPOSITORIES_CATEGORIES = [
         'core' => [

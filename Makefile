@@ -17,12 +17,9 @@ test:
 clean:
 	rm -f contributors.json
 	rm -f contributors_prs.json
-	rm -f gh_loginsWOCompany.json
 	rm -f gh_pullrequests.json
 	rm -f gh_repositories.json
 	rm -f newcontributors.json
-	rm -f topcompanies.json
-	rm -f topcompanies_prs.json
 	rm -f gh_issues.json
 	rm -f gh_pullrequests_all.json
 	rm -f top_reviewers.json
@@ -38,7 +35,7 @@ generate:
 	php bin/console traces:fetch:pullrequests:all
 	php bin/console traces:fetch:issues
 	php bin/console traces:generate:newcontributors --limitNew=10 --config="./config.dist.yml"
-	php bin/console traces:generate:topcompanies --config="./config.dist.yml"
+	php bin/console traces:generate:contributors --config="./config.dist.yml"
 	php bin/console traces:generate:topstats --config="./config.dist.yml"
 	php bin/console traces:fetch:security-advisories
 	php bin/console traces:generate:topsecurity --config="./config.dist.yml"

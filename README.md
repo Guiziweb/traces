@@ -37,9 +37,9 @@ The authentication use a Github Token.
  $ php bin/console traces:generate:newcontributors --config="config.yml"
  ## A file newcontributors.json is generated
 
- # 5- Fetch top companies
- $ php bin/console traces:generate:topcompanies --config="config.yml"
- ## Files topcompanies.json and gh_loginsWOCompany.json are generated
+ # 5- Generate contributors statistics
+ $ php bin/console traces:generate:contributors --config="config.yml"
+ ## A file contributors_prs.json is generated
 
  # 6- Fetch all pull requests (any state) and their reviewers
  $ php bin/console traces:fetch:pullrequests:all

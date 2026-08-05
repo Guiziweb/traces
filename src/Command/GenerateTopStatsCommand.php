@@ -33,12 +33,12 @@ class GenerateTopStatsCommand extends AbstractCommand
         // unused Github client.
         parent::execute($input, $output);
 
-        // contributors_prs.json is produced by traces:generate:topcompanies, so this
+        // contributors_prs.json is produced by traces:generate:contributors, so this
         // command must run after it (and after the two fetch commands below).
         foreach ([
             self::FILE_PULLREQUESTS_ALL => 'traces:fetch:pullrequests:all',
             self::FILE_ISSUES => 'traces:fetch:issues',
-            self::FILE_CONTRIBUTORS_PRS => 'traces:generate:topcompanies',
+            self::FILE_CONTRIBUTORS_PRS => 'traces:generate:contributors',
         ] as $required => $command) {
             if (!file_exists($required)) {
                 $this->output->writeLn(sprintf('%s is missing. Please execute `php bin/console %s`', $required, $command));
