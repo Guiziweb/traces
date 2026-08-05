@@ -6,6 +6,8 @@ namespace PrestaShop\Traces\Config;
 
 final readonly class Configuration
 {
+    public const FALLBACK_CATEGORY = 'others';
+
     /**
      * @param array<string>             $exclusions
      * @param array<string, int>        $fieldsWhitelist
@@ -30,7 +32,7 @@ final readonly class Configuration
 
     public function categoryOf(string $repository): string
     {
-        $category = 'others';
+        $category = self::FALLBACK_CATEGORY;
 
         foreach ($this->repositoryCategories as $candidate => $repositories) {
             if (in_array($repository, $repositories, true)) {

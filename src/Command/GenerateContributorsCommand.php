@@ -16,136 +16,45 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class GenerateContributorsCommand extends AbstractCommand
 {
-    protected function configure(): void
-    {
-        parent::configure();
-    }
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         parent::execute($input, $output);
 
-        $contributors = $this->store->read(DataFile::Contributors);
-        unset($contributors['updatedAt']);
-        foreach ($contributors as $key => $contributor) {
-            $contributors[$key]['mergedPullRequests'] = 0;
-            $contributors[$key]['mergedPullRequestsByYear'] = [];
+        $stored = $this->store->read(DataFile::PullRequests)['pullRequests'];
+        $this->output->writeLn([sprintf('=== Data : %d PRs processed', count($stored))]);
 
-            foreach (array_keys($this->configuration->repositoryCategories) as $section) {
-                $contributors[$key]['categories'][$section] = [
-                    'total' => 0,
-                    'byYear' => [],
-                    'repositories' => [],
-                    'repositoriesByYear' => [],
-                ];
-            }
-            $contributors[$key]['repositories'] = [];
-            $contributors[$key]['repositoriesByYear'] = [];
-        }
+        $discarded = 0;
+        $pullRequests = [];
 
-        $data = $this->store->read(DataFile::PullRequests);
-        $data = $data['pullRequests'];
-        $this->output->writeLn([
-            sprintf(
-                '=== Data : %d PRs processed',
-                count($data),
-            ),
-        ]);
-
-        $numPRRemoved = 0;
-        foreach ($data as $pullRequestData) {
-            $pullRequest = $this->mapper->fromStored($pullRequestData);
+        foreach ($stored as $node) {
+            $pullRequest = $this->mapper->fromStored($node);
 
             if ($pullRequest === null || $this->configuration->isExcluded($pullRequest->authorLogin)) {
-                ++$numPRRemoved;
+                ++$discarded;
 
                 continue;
             }
 
-            $authorLogin = $pullRequest->authorLogin;
-            if (!isset($contributors[$authorLogin])) {
-                continue;
-            }
-
-            $yearMerged = $pullRequest->year;
-            $repository = $pullRequest->repository;
-            $section = $this->configuration->categoryOf($repository);
-
-            self::bumpPair(
-                $contributors[$authorLogin]['mergedPullRequests'],
-                $contributors[$authorLogin]['mergedPullRequestsByYear'],
-                $yearMerged,
-            );
-
-            // Repositories
-            if (!array_key_exists($repository, $contributors[$authorLogin]['repositories'])) {
-                $contributors[$authorLogin]['repositories'][$repository] = 0;
-                $contributors[$authorLogin]['repositoriesByYear'][$repository] = [];
-            }
-            self::bumpPair(
-                $contributors[$authorLogin]['repositories'][$repository],
-                $contributors[$authorLogin]['repositoriesByYear'][$repository],
-                $yearMerged,
-            );
-
-            // Section : Total
-            $cat = &$contributors[$authorLogin]['categories'][$section];
-            self::bumpPair($cat['total'], $cat['byYear'], $yearMerged);
-
-            // Section : Repositories
-            if (!array_key_exists($repository, $cat['repositories'])) {
-                $cat['repositories'][$repository] = 0;
-                $cat['repositoriesByYear'][$repository] = [];
-            }
-            self::bumpPair($cat['repositories'][$repository], $cat['repositoriesByYear'][$repository], $yearMerged);
-            unset($cat);
+            $pullRequests[] = $pullRequest;
         }
 
         $this->output->writeLn([
             sprintf(
                 '=== Data : %d PRs removed (PR Not in Status = Merged || PR has a Bot Author || PR has no valid merge date)',
-                $numPRRemoved,
+                $discarded,
             ),
             '',
         ]);
 
-        $this->writeFileContributorsPRs($contributors);
+        $contributors = $this->aggregator->aggregate(
+            $this->store->read(DataFile::Contributors),
+            $pullRequests,
+            $this->configuration,
+        );
+        $contributors['updatedAt'] = (new DateTimeImmutable())->format(\DATE_ATOM);
+
+        $this->store->write(DataFile::ContributorsPullRequests, $contributors);
 
         return 0;
-    }
-
-    /**
-     * @param array<string, array{mergedPullRequests: int}> $contributors
-     */
-    protected function writeFileContributorsPRs(array $contributors): void
-    {
-        // Clean 0-contributions
-        foreach ($contributors as $key => $contributor) {
-            if ($contributor['mergedPullRequests'] === 0) {
-                unset($contributors[$key]);
-            }
-        }
-
-        // Sort by contributions
-        uasort($contributors, function (array $contributorA, array $contributorB): int {
-            return $contributorB['mergedPullRequests'] <=> $contributorA['mergedPullRequests'];
-        });
-        $contributors['updatedAt'] = (new DateTimeImmutable())->format(\DATE_ATOM);
-        $this->store->write(DataFile::ContributorsPullRequests, $contributors);
-    }
-
-    /**
-     * Increments a scalar counter AND its parallel year map (additive-strict pattern).
-     *
-     * @param array<string, int> $byYear
-     */
-    private static function bumpPair(int &$scalar, array &$byYear, string $year): void
-    {
-        ++$scalar;
-        if (!isset($byYear[$year])) {
-            $byYear[$year] = 0;
-            krsort($byYear);
-        }
-        ++$byYear[$year];
     }
 }

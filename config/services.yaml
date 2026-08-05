@@ -9,6 +9,9 @@ services:
             tags: ['console.command']
             public: true
 
+    PrestaShop\Traces\Aggregator\:
+        resource: '../src/Aggregator/*'
+
     PrestaShop\Traces\Config\:
         resource: '../src/Config/*'
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PrestaShop\Traces\Command;
 
+use PrestaShop\Traces\Aggregator\ContributorAggregator;
 use PrestaShop\Traces\Config\Configuration;
 use PrestaShop\Traces\Config\ConfigurationLoader;
 use PrestaShop\Traces\Model\MergedPullRequestMapper;
@@ -26,6 +27,7 @@ abstract class AbstractCommand extends Command
         protected readonly GraphQLPaginator $paginator,
         protected readonly JsonStore $store,
         protected readonly MergedPullRequestMapper $mapper,
+        protected readonly ContributorAggregator $aggregator,
         private readonly ConfigurationLoader $configurationLoader,
     ) {
         parent::__construct();
