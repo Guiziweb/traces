@@ -98,7 +98,14 @@ class GenerateContributorsCommand extends AbstractCommand
                 continue;
             }
 
-            $yearMerged = date('Y', strtotime($pullRequestData['mergedAt']));
+            $mergedAt = strtotime($pullRequestData['mergedAt'] ?? '');
+            if ($mergedAt === false) {
+                ++$numPRRemoved;
+
+                continue;
+            }
+
+            $yearMerged = date('Y', $mergedAt);
             $repository = $pullRequestData['repository']['name'];
             $section = array_reduce(
                 array_keys(self::REPOSITORIES_CATEGORIES),
@@ -140,7 +147,7 @@ class GenerateContributorsCommand extends AbstractCommand
 
         $this->output->writeLn([
             sprintf(
-                '=== Data : %d PRs removed (PR Not in Status = Merged || PR has a Bot Author)',
+                '=== Data : %d PRs removed (PR Not in Status = Merged || PR has a Bot Author || PR has no valid merge date)',
                 $numPRRemoved,
             ),
             '',

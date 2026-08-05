@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Service;
 
 use Generator;
+use RuntimeException;
 
 class GraphQLPaginator
 {
@@ -31,7 +32,12 @@ class GraphQLPaginator
                 'totalCount' => $page['totalCount'],
             ];
 
+            $previous = $after;
             $after = $page['pageInfo']['endCursor'];
+
+            if ($page['pageInfo']['hasNextPage'] === true && $after === $previous) {
+                throw new RuntimeException(sprintf('Pagination of "%s" is not progressing.', $connection));
+            }
         } while ($page['pageInfo']['hasNextPage'] === true);
     }
 
@@ -46,9 +52,15 @@ class GraphQLPaginator
 
         foreach (explode('.', $connection) as $segment) {
             if (!is_array($node) || !array_key_exists($segment, $node)) {
-                throw new \RuntimeException(sprintf('Connection "%s" not found in the GraphQL response.', $connection));
+                throw new RuntimeException(sprintf('Connection "%s" not found in the GraphQL response.', $connection));
             }
             $node = $node[$segment];
+        }
+
+        foreach (['nodes', 'totalCount', 'pageInfo'] as $key) {
+            if (!is_array($node) || !array_key_exists($key, $node)) {
+                throw new RuntimeException(sprintf('Connection "%s" has no "%s"; the query must select it.', $connection, $key));
+            }
         }
 
         return $node;
