@@ -10,8 +10,8 @@ use Guiziweb\Traces\Model\MergedPullRequest;
 final readonly class ContributorAggregator
 {
     /**
-     * @param array<string, array<string, mixed>> $contributors keyed by GitHub login
-     * @param iterable<MergedPullRequest>         $pullRequests
+     * @param array<string, array<string, mixed>|string> $contributors
+     * @param iterable<MergedPullRequest>                $pullRequests
      *
      * @return array<string, array<string, mixed>>
      */
@@ -48,13 +48,13 @@ final readonly class ContributorAggregator
     }
 
     /**
-     * @param array<string, array<string, mixed>> $contributors
+     * @param array<string, array<string, mixed>|string> $contributors
      *
      * @return array<string, array<string, mixed>>
      */
     private function reset(array $contributors, Configuration $configuration): array
     {
-        unset($contributors['updatedAt']);
+        $contributors = array_filter($contributors, is_array(...));
 
         $sections = array_keys($configuration->repositoryCategories);
 

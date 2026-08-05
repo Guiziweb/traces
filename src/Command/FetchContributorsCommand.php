@@ -56,42 +56,16 @@ class FetchContributorsCommand extends AbstractCommand
     }
 
     /**
-     * @return array<'updatedAt'|int, string|array{
-     *    login: string,
-     *    id: int,
-     *    avatar_url: string,
-     *    html_url: string,
-     *    name: string,
-     *    company: string,
-     *    blog: string,
-     *    location: string|null,
-     *    email_domain: string,
-     *    contributions: int,
-     *    repositories: array<string, int>,
-     *    categories: array<string, array{total: int, repositories: array<string, int>}>
-     * }>
+     * Kept fields depend on `fieldsWhitelist`, so the shape is not fixed.
+     * The `updatedAt` marker is stored alongside the contributors.
+     *
+     * @return array<string, array<string, mixed>|string>
      */
     protected function fetchContributors(): array
     {
         $this->output->writeLn(sprintf('Loading contributors from %d repositories...', count($this->orgRepositories)));
 
-        /**
-         * @var array<string, array{
-         *    login: string,
-         *    id: int,
-         *    avatar_url: string,
-         *    html_url: string,
-         *    name: string,
-         *    company: string,
-         *    blog: string,
-         *    location: string,
-         *    location: string|null,
-         *    email_domain: string,
-         *    contributions: int,
-         *    repositories: array<string, int>,
-         *    categories: array<string, array{total: int, repositories: array<string, int>}>
-         * }> $users
-         */
+        /** @var array<string, array<string, mixed>> $users */
         $users = [];
         $categories = [];
         foreach ($this->configuration->repositoryCategories as $section => $repositories) {

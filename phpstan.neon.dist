@@ -1,18 +1,14 @@
 parameters:
-  level: 6
+  level: 8
   bootstrapFiles:
     - vendor/autoload.php
   paths:
     - bin
     - src
+    - tests
   reportUnmatchedIgnoredErrors: false
   scanFiles:
     - bin/console
-  ignoreErrors:
-    -
-      identifier: missingType.iterableValue
-      path: src/Service/Github.php
-      count: 3
 includes:
     - vendor/phpstan/phpstan-symfony/extension.neon
     - vendor/phpstan/phpstan-symfony/rules.neon
