@@ -89,7 +89,7 @@ class FetchSecurityAdvisoriesCommand extends AbstractCommand
             }
 
             $this->output->writeLn([
-                'Repository : PrestaShop/' . $repository
+                'Repository : ' . $this->configuration->organization . '/' . $repository
                 . ' > Advisories: ' . count($nodes)
                 . ' - Total: ' . count($advisories)]);
         }
