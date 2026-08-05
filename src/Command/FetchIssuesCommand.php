@@ -15,15 +15,10 @@ class FetchIssuesCommand extends AbstractCommand
 
     protected function configure(): void
     {
+        parent::configure();
+
         $this->setName('traces:fetch:issues')
             ->setDescription('Fetch issues (excluding pull requests) from Github')
-            ->addOption(
-                'ghtoken',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
-            )
             ->addOption('repository', 'r', InputOption::VALUE_OPTIONAL, 'GitHub repository');
     }
 

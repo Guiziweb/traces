@@ -5,21 +5,16 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Command;
 
 use DateTime;
-use RuntimeException;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Yaml\Yaml;
 
 class GenerateNewContributorsCommand extends AbstractCommand
 {
-    /** @var array<string> */
-    protected array $configExclusions = [];
-
-    protected bool $configKeepExcludedUsers = false;
-
     protected function configure(): void
     {
+        parent::configure();
+
         $this
             ->setName('traces:generate:newcontributors')
             ->setDescription('Generate New Contributors from Merged PRs and list of contributors')
@@ -30,12 +25,13 @@ class GenerateNewContributorsCommand extends AbstractCommand
                 '',
                 10,
             )
-            ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        parent::execute($input, $output);
+
         if (!file_exists(self::FILE_PULLREQUESTS)) {
             $this->output->writeLn(sprintf(
                 '%s is missing. Please execute `php bin/console traces:fetch:repositories`',
@@ -53,8 +49,6 @@ class GenerateNewContributorsCommand extends AbstractCommand
 
             return 1;
         }
-
-        $this->fetchConfiguration($input->getOption('config'));
 
         $data = json_decode(file_get_contents(self::FILE_PULLREQUESTS) ?: '', true);
         $pullRequests = $data['pullRequests'];
@@ -122,19 +116,5 @@ class GenerateNewContributorsCommand extends AbstractCommand
         $output->writeLn('Generated ' . count($lastNewContributors) . ' new contributors (picked among ' . count($contributors) . ').');
 
         return 0;
-    }
-
-    protected function fetchConfiguration(string $file): void
-    {
-        if (empty($file)) {
-            return;
-        }
-        if (!file_exists($file) || !is_readable($file)) {
-            throw new RuntimeException(sprintf('File "%s" doesn\'t exist or is not readable', $file));
-        }
-        $config = Yaml::parse(file_get_contents($file) ?: '')['config'] ?? [];
-
-        $this->configExclusions = $config['exclusions'] ?? [];
-        $this->configKeepExcludedUsers = $config['keepExcludedUsers'] ?? false;
     }
 }

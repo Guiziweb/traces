@@ -6,24 +6,17 @@ namespace PrestaShop\Traces\Command;
 
 use DateTimeImmutable;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class GenerateContributorsCommand extends AbstractCommand
 {
     protected function configure(): void
     {
+        parent::configure();
+
         $this
             ->setName('traces:generate:contributors')
-            ->setDescription('Generate contributors statistics from merged PRs')
-            ->addOption(
-                'ghtoken',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
-            )
-            ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml');
+            ->setDescription('Generate contributors statistics from merged PRs');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -74,8 +67,6 @@ class GenerateContributorsCommand extends AbstractCommand
                 count($data),
             ),
         ]);
-
-        $this->fetchConfiguration($input->getOption('config'));
 
         $numPRRemoved = 0;
         foreach ($data as $pullRequestData) {

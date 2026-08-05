@@ -6,7 +6,6 @@ namespace PrestaShop\Traces\Command;
 
 use DateTimeImmutable;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class GenerateTopSecurityCommand extends AbstractCommand
@@ -21,16 +20,10 @@ class GenerateTopSecurityCommand extends AbstractCommand
 
     protected function configure(): void
     {
+        parent::configure();
+
         $this->setName('traces:generate:topsecurity')
-            ->setDescription('Generate the security contributors leaderboard from fetched advisory credits')
-            ->addOption(
-                'ghtoken',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
-            )
-            ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml');
+            ->setDescription('Generate the security contributors leaderboard from fetched advisory credits');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -45,8 +38,6 @@ class GenerateTopSecurityCommand extends AbstractCommand
 
             return 1;
         }
-
-        $this->fetchConfiguration($input->getOption('config'));
 
         /** @var array<array{ghsa_id:string|null, published_at:string|null, credits:array<array{login:string, avatar_url:string|null, html_url:string|null, type:string|null}>}> $advisories */
         $advisories = json_decode(file_get_contents(self::FILE_SECURITY_ADVISORIES) ?: '', true);

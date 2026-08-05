@@ -5,23 +5,16 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Command;
 
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class FetchRepositoriesCommand extends AbstractCommand
 {
     protected function configure(): void
     {
+        parent::configure();
+
         $this->setName('traces:fetch:repositories')
             ->setDescription('Fetch repositories from Github')
-            ->addOption(
-                'ghtoken',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
-            )
-            ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml')
         ;
     }
 
@@ -30,8 +23,6 @@ class FetchRepositoriesCommand extends AbstractCommand
         parent::execute($input, $output);
 
         $time = time();
-
-        $this->fetchConfiguration($input->getOption('config'));
 
         $repositories = $this->fetchOrgRepositories();
         file_put_contents(self::FILE_REPOSITORIES, json_encode($repositories, \JSON_PRETTY_PRINT));

@@ -9,6 +9,7 @@ use PrestaShop\Traces\Service\GraphQLPaginator;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Yaml\Yaml;
 
@@ -305,11 +306,25 @@ class AbstractCommand extends Command
     /** @var array<string> */
     protected array $configKeepedRepositories = [];
 
+    protected function configure(): void
+    {
+        $this
+            ->addOption(
+                'ghtoken',
+                null,
+                InputOption::VALUE_OPTIONAL,
+                '',
+                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
+            )
+            ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml');
+    }
+
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->github = new Github(APPVAR_DIR, $input->getOption('ghtoken'));
         $this->paginator = new GraphQLPaginator($this->github);
         $this->output = $output;
+        $this->fetchConfiguration($input->getOption('config'));
 
         return 0;
     }
@@ -327,7 +342,7 @@ class AbstractCommand extends Command
         $this->configExclusions = $config['exclusions'] ?? [];
         $this->configKeepExcludedUsers = $config['keepExcludedUsers'] ?? false;
         $this->configExtractEmailDomain = $config['extractEmailDomain'] ?? false;
-        $this->configFieldsWhitelist = $config['fieldsWhitelist'] ? array_flip($config['fieldsWhitelist']) : [];
+        $this->configFieldsWhitelist = array_flip($config['fieldsWhitelist'] ?? []);
         $this->configKeepedRepositories = $config['keepedRepositories'] ?? [];
     }
 }

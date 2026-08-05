@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace PrestaShop\Traces\Command;
 
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class FetchPullRequestsMergedCommand extends AbstractCommand
@@ -15,15 +14,10 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
 
     protected function configure(): void
     {
+        parent::configure();
+
         $this->setName('traces:fetch:pullrequests:merged')
-            ->setDescription('Fetch merged pullrequests from Github')
-            ->addOption(
-                'ghtoken',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
-            );
+            ->setDescription('Fetch merged pullrequests from Github');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

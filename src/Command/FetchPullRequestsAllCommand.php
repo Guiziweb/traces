@@ -15,15 +15,10 @@ class FetchPullRequestsAllCommand extends AbstractCommand
 
     protected function configure(): void
     {
+        parent::configure();
+
         $this->setName('traces:fetch:pullrequests:all')
             ->setDescription('Fetch all pull requests (any state) and their reviewers from Github')
-            ->addOption(
-                'ghtoken',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
-            )
             ->addOption('repository', 'r', InputOption::VALUE_OPTIONAL, 'GitHub repository');
     }
 

@@ -6,23 +6,16 @@ namespace PrestaShop\Traces\Command;
 
 use DateTimeImmutable;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class GenerateTopStatsCommand extends AbstractCommand
 {
     protected function configure(): void
     {
+        parent::configure();
+
         $this->setName('traces:generate:topstats')
-            ->setDescription('Generate reviewers/issues/pull-requests leaderboards and enrich contributors_prs.json')
-            ->addOption(
-                'ghtoken',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
-            )
-            ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml');
+            ->setDescription('Generate reviewers/issues/pull-requests leaderboards and enrich contributors_prs.json');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -46,8 +39,6 @@ class GenerateTopStatsCommand extends AbstractCommand
                 return 1;
             }
         }
-
-        $this->fetchConfiguration($input->getOption('config'));
 
         /** @var array<array{number:int, login:string|null, name:string|null, avatar_url:string|null, html_url:string|null, createdAt:string|null, reviewers:array<array{login:string, name:string|null, avatar_url:string|null, html_url:string|null, submittedAt:string|null}>}> $pullRequests */
         $pullRequests = json_decode(file_get_contents(self::FILE_PULLREQUESTS_ALL) ?: '', true);

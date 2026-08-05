@@ -16,17 +16,11 @@ class FetchContributorsCommand extends AbstractCommand
 
     protected function configure(): void
     {
+        parent::configure();
+
         $this->setName('traces:fetch:contributors')
             ->setDescription('Fetch contributors from Github')
-            ->addOption(
-                'ghtoken',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '',
-                isset($_ENV['GH_TOKEN']) ? (string) $_ENV['GH_TOKEN'] : null,
-            )
             ->addOption('repository', 'r', InputOption::VALUE_OPTIONAL, 'GitHub repository')
-            ->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml')
         ;
     }
 
@@ -49,8 +43,6 @@ class FetchContributorsCommand extends AbstractCommand
         $this->output->writeLn('Fetching contributors data for these repositories: ' . implode(', ', $this->orgRepositories));
 
         $time = time();
-
-        $this->fetchConfiguration($input->getOption('config'));
 
         $contributors = $this->fetchContributors();
         file_put_contents(self::FILE_CONTRIBUTORS_COMMITS, json_encode($contributors, \JSON_PRETTY_PRINT));
