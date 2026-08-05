@@ -17,9 +17,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class FetchContributorsCommand extends AbstractCommand
 {
-    /** @var array<string> */
-    protected array $orgRepositories = [];
-
     protected function configure(): void
     {
         parent::configure();
@@ -33,16 +30,12 @@ class FetchContributorsCommand extends AbstractCommand
         parent::execute($input, $output);
 
         $repository = $input->getOption('repository');
-        if (!empty($repository)) {
-            $this->orgRepositories = [$repository];
-        } else {
-            $this->orgRepositories = $this->store->read(DataFile::Repositories);
-        }
-        $this->output->writeLn('Fetching contributors data for these repositories: ' . implode(', ', $this->orgRepositories));
+        $repositories = empty($repository) ? $this->store->read(DataFile::Repositories) : [$repository];
+
+        $this->output->writeLn('Fetching contributors data for these repositories: ' . implode(', ', $repositories));
 
         $time = time();
-
-        $contributors = $this->fetchContributors();
+        $contributors = $this->fetchContributors($repositories);
         $this->store->write(DataFile::Contributors, $contributors);
 
         $this->output->writeLn([
@@ -56,109 +49,46 @@ class FetchContributorsCommand extends AbstractCommand
     }
 
     /**
-     * Kept fields depend on `fieldsWhitelist`, so the shape is not fixed.
-     * The `updatedAt` marker is stored alongside the contributors.
+     * @param array<string> $repositories
      *
      * @return array<string, array<string, mixed>|string>
      */
-    protected function fetchContributors(): array
+    private function fetchContributors(array $repositories): array
     {
-        $this->output->writeLn(sprintf('Loading contributors from %d repositories...', count($this->orgRepositories)));
+        $this->output->writeLn(sprintf('Loading contributors from %d repositories...', count($repositories)));
 
-        /** @var array<string, array<string, mixed>> $users */
         $users = [];
-        $categories = [];
-        foreach ($this->configuration->repositoryCategories as $section => $repositories) {
-            $categories[$section] = [
-                'total' => 0,
-                'repositories' => [],
-            ];
-            foreach ($repositories as $repository) {
-                $categories[$section]['repositories'][$repository] = 0;
-            }
-        }
-
-        $progressBar = new ProgressBar($this->output, count($this->orgRepositories));
+        $progressBar = new ProgressBar($this->output, count($repositories));
         $progressBar->start();
-        foreach ($this->orgRepositories as $repository) {
+
+        foreach ($repositories as $repository) {
             $section = $this->configuration->categoryOf($repository);
 
-            $contributors = $this->rest->getContributors($this->configuration->organization, $repository);
-            foreach ($contributors as $contributor) {
-                $ghLogin = $contributor['login'];
-                // skip user if excluded
-                if ($this->configuration->isExcluded($ghLogin)) {
+            foreach ($this->rest->getContributors($this->configuration->organization, $repository) as $contributor) {
+                $login = (string) $contributor['login'];
+
+                if ($this->configuration->isExcluded($login)) {
                     continue;
                 }
-                if (!array_key_exists($ghLogin, $users)) {
-                    $user = $this->rest->getUser($ghLogin);
-                    $userEmail = $user['email'];
 
-                    // Clean up response if whitelist is defined
-                    if (!empty($this->configuration->fieldsWhitelist)) {
-                        $user = array_intersect_key($user, $this->configuration->fieldsWhitelist);
-                    }
+                $users[$login] ??= $this->commitsAggregator->initialise(
+                    $this->profileMapper->fromUser($this->rest->getUser($login), $this->configuration),
+                    $this->configuration,
+                );
 
-                    // Add mail domain if setting enabled
-                    if ($this->configuration->extractEmailDomain) {
-                        $user['email_domain'] = empty($userEmail)
-                            ? ''
-                            : substr($userEmail, strpos($userEmail, '@') + 1);
-                    }
-
-                    // Add exclusion property if setting enabled
-                    if ($this->configuration->keepExcludedUsers) {
-                        $user['excluded'] = in_array($ghLogin, $this->configuration->exclusions, true);
-                    }
-
-                    // Fixed scheme for blog
-                    $user['blog'] = empty($user['blog'])
-                        ? ''
-                        : (
-                            (str_starts_with($user['blog'], 'http://') || str_starts_with($user['blog'], 'https://'))
-                            ? $user['blog']
-                            : ('https://' . $user['blog'])
-                        );
-
-                    $user['contributions'] = 0;
-                    $user['repositories'] = [];
-                    $user['categories'] = $categories;
-
-                    $users[$ghLogin] = $user;
-                }
-                $users[$ghLogin]['contributions'] += $contributor['contributions'];
-                $users[$ghLogin]['repositories'][$repository] = $contributor['contributions'];
-                $users[$ghLogin]['categories'][$section]['total'] += $contributor['contributions'];
-                if (!array_key_exists($repository, $users[$ghLogin]['categories'][$section]['repositories'])) {
-                    $users[$ghLogin]['categories'][$section]['repositories'][$repository] = 0;
-                }
-                $users[$ghLogin]['categories'][$section]['repositories'][$repository] += $contributor['contributions'];
+                $users[$login] = $this->commitsAggregator->add(
+                    $users[$login],
+                    $repository,
+                    $section,
+                    (int) $contributor['contributions'],
+                );
             }
+
             $progressBar->advance();
         }
+
         $progressBar->finish();
 
-        // Clean
-        foreach ($users as &$user) {
-            foreach ($user['categories'] as $keySection => $section) {
-                foreach ($section['repositories'] as $repository => $count) {
-                    if ($count == 0) {
-                        unset($user['categories'][$keySection]['repositories'][$repository]);
-                    }
-                }
-            }
-        }
-
-        // Use uasort to keep the initial key matching the login, but still order the list by contributions
-        uasort($users, function (array $userA, array $userB): int {
-            if ($userA['contributions'] == $userB['contributions']) {
-                return 0;
-            }
-
-            return ($userA['contributions'] > $userB['contributions']) ? -1 : 1;
-        });
-        $users['updatedAt'] = date('Y-m-d H:i:s');
-
-        return $users;
+        return $this->commitsAggregator->finalise($users);
     }
 }

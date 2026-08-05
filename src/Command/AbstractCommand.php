@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Guiziweb\Traces\Command;
 
 use Guiziweb\Traces\Aggregator\ActivityAggregator;
+use Guiziweb\Traces\Aggregator\CommitsAggregator;
 use Guiziweb\Traces\Aggregator\ContributorAggregator;
 use Guiziweb\Traces\Aggregator\IdentityResolver;
 use Guiziweb\Traces\Aggregator\RankingBuilder;
@@ -14,6 +15,7 @@ use Guiziweb\Traces\Api\RestClient;
 use Guiziweb\Traces\Config\Configuration;
 use Guiziweb\Traces\Config\ConfigurationLoader;
 use Guiziweb\Traces\Model\AdvisoryMapper;
+use Guiziweb\Traces\Model\ContributorProfileMapper;
 use Guiziweb\Traces\Model\IssueMapper;
 use Guiziweb\Traces\Model\MergedPullRequestMapper;
 use Guiziweb\Traces\Model\ReviewedPullRequestMapper;
@@ -39,6 +41,8 @@ abstract class AbstractCommand extends Command
         protected readonly ReviewedPullRequestMapper $reviewedPullRequestMapper,
         protected readonly ContributorAggregator $aggregator,
         protected readonly ActivityAggregator $activityAggregator,
+        protected readonly CommitsAggregator $commitsAggregator,
+        protected readonly ContributorProfileMapper $profileMapper,
         protected readonly IdentityResolver $identityResolver,
         protected readonly RankingBuilder $rankingBuilder,
         protected readonly SecurityRankingBuilder $securityRankingBuilder,
