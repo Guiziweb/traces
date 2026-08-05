@@ -99,30 +99,7 @@ class FetchPullRequestsAllCommand extends AbstractCommand
                 $pullRequestsCount += count($page['nodes']);
 
                 foreach ($page['nodes'] as $node) {
-                    $reviewers = [];
-                    foreach ($node['reviews']['nodes'] as $review) {
-                        $reviewer = $review['author'] ?? null;
-                        $reviewerLogin = $reviewer['login'] ?? null;
-                        if ($reviewerLogin !== null && !isset($reviewers[$reviewerLogin])) {
-                            $reviewers[$reviewerLogin] = [
-                                'login' => $reviewerLogin,
-                                'name' => $reviewer['name'] ?? null,
-                                'avatar_url' => $reviewer['avatarUrl'] ?? null,
-                                'html_url' => $reviewer['url'] ?? null,
-                                'submittedAt' => $review['submittedAt'] ?? null,
-                            ];
-                        }
-                    }
-                    $author = $node['author'] ?? null;
-                    $pullRequests[] = [
-                        'number' => $node['number'],
-                        'login' => $author['login'] ?? null,
-                        'name' => $author['name'] ?? null,
-                        'avatar_url' => $author['avatarUrl'] ?? null,
-                        'html_url' => $author['url'] ?? null,
-                        'createdAt' => $node['createdAt'] ?? null,
-                        'reviewers' => array_values($reviewers),
-                    ];
+                    $pullRequests[] = $this->reviewedPullRequestMapper->fromNode($node);
                 }
 
                 $this->output->writeLn([

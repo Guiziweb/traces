@@ -89,16 +89,7 @@ class FetchIssuesCommand extends AbstractCommand
                 $issuesCount += count($page['nodes']);
 
                 foreach ($page['nodes'] as $node) {
-                    $author = $node['author'] ?? null;
-                    $issues[] = [
-                        'number' => $node['number'],
-                        'login' => $author['login'] ?? null,
-                        'name' => $author['name'] ?? null,
-                        'avatar_url' => $author['avatarUrl'] ?? null,
-                        'html_url' => $author['url'] ?? null,
-                        'repository' => $node['repository']['name'],
-                        'createdAt' => $node['createdAt'] ?? null,
-                    ];
+                    $issues[] = $this->issueMapper->fromNode($node);
                 }
 
                 $this->output->writeLn([

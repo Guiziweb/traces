@@ -13,7 +13,10 @@ use PrestaShop\Traces\Api\GraphQLPaginator;
 use PrestaShop\Traces\Api\RestClient;
 use PrestaShop\Traces\Config\Configuration;
 use PrestaShop\Traces\Config\ConfigurationLoader;
+use PrestaShop\Traces\Model\AdvisoryMapper;
+use PrestaShop\Traces\Model\IssueMapper;
 use PrestaShop\Traces\Model\MergedPullRequestMapper;
+use PrestaShop\Traces\Model\ReviewedPullRequestMapper;
 use PrestaShop\Traces\Storage\JsonStore;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -31,6 +34,9 @@ abstract class AbstractCommand extends Command
         protected readonly GraphQLPaginator $paginator,
         protected readonly JsonStore $store,
         protected readonly MergedPullRequestMapper $mapper,
+        protected readonly AdvisoryMapper $advisoryMapper,
+        protected readonly IssueMapper $issueMapper,
+        protected readonly ReviewedPullRequestMapper $reviewedPullRequestMapper,
         protected readonly ContributorAggregator $aggregator,
         protected readonly ActivityAggregator $activityAggregator,
         protected readonly IdentityResolver $identityResolver,
