@@ -1,79 +1,100 @@
 # Traces
 
-Traces is a Symfony CLI application that is able to :
-* fetch all repositories of the PrestaShop organization
-* fetch all contributors and their contributions in "developer-readable" JSON format for a specified repository
-* fetch all merged pull requests of the PrestaShop organization
- 
-## Installation / usage
- 
-The authentication use a Github Token.
+Fork of [PrestaShop/traces](https://github.com/PrestaShop/traces), a Symfony CLI application
+that turns a GitHub organization's activity into the static JSON files a contributors website
+can consume.
 
-> Note: You can fetch here : https://github.com/settings/tokens/new?description=traces&scopes=repo,read:org
- 
-```bash
- $ composer create-project prestashop/traces
-```
+Compared to upstream, this fork:
 
- All the following commands require a Github token to access and use Github APIs, you have three ways to define this token:
- - using the command option: `--ghtoken=<ghtoken>`
- - using an environment variable: GH_TOKEN=<ghtoken> php bin/console <command>`
- - using .env file and adding GH_TOKEN=<ghtoken>
+* reads the GitHub organization from the configuration file instead of hardcoding it
+* drops the companies leaderboard, which relied on a `Sponsor company` field absent from most
+  pull request templates
+* takes its token from the environment only
+
+## Installation
 
 ```bash
- # 1- Fetch all repositories
- $ php bin/console traces:fetch:repositories
- ## A file gh_repositories.json is generated
- 
- # 2- Check a repository (the repository option is optional and will then fetch ALL repositories from gh_repositories.json)
- $ php bin/console traces:fetch:contributors -r <repositoryName> --config="config.yml"
- ## A file contributors.json is generated
-
- # 3- Fetch all merged pullrequests
- $ php bin/console traces:fetch:pullrequests:merged
- ## A file gh_pullrequests.json is generated
-
- # 4- Fetch new contributors
- $ php bin/console traces:generate:newcontributors --config="config.yml"
- ## A file newcontributors.json is generated
-
- # 5- Generate contributors statistics
- $ php bin/console traces:generate:contributors --config="config.yml"
- ## A file contributors_prs.json is generated
-
- # 6- Fetch all pull requests (any state) and their reviewers
- $ php bin/console traces:fetch:pullrequests:all
- ## A file gh_pullrequests_all.json is generated
-
- # 7- Fetch issues (excluding pull requests)
- $ php bin/console traces:fetch:issues
- ## A file gh_issues.json is generated
-
- # 8- Generate reviewers/issues/pull-requests leaderboards
- $ php bin/console traces:generate:topstats --config="config.yml"
- ## Files top_reviewers.json, top_issues.json, top_pullrequests.json are generated
- ## and contributors_prs.json is enriched with reviews / issuesOpened / pullRequestsOpened
-
- # 9- Fetch published security advisories and their credits
- $ php bin/console traces:fetch:security-advisories
- ## A file gh_security_advisories.json is generated
-
- # 10- Generate the security contributors leaderboard (research + remediation)
- $ php bin/console traces:generate:topsecurity --config="config.yml"
- ## A file top_security.json is generated
+composer install
+cp .env.example .env   # then set GH_TOKEN
+cp config.dist.yml config.yml
 ```
 
-## Configuring
- 
-There are a number of settings that can be configured via the config file. Take a look at the `config.dist.yml` file for an example.
+The token needs the `repo` and `read:org` scopes:
+https://github.com/settings/tokens/new?description=traces&scopes=repo,read:org
 
-Option             | Description
--------------------|-------------------------------------------------------------------------------------------
-exclusions         | List of excluded users.
-keepExcludedUsers  | Set to `true` to flag excluded contributors instead of filtering them out from the output.
-fieldsWhitelist    | List of fields to keep from the API result. Leave blank if you want to keep them all.
-extractEmailDomain | Set to `true` to extract the user's email domain and include it in the generated file
+It is read from `GH_TOKEN`, either exported in the environment or set in `.env`.
+
+## Usage
+
+Every command accepts `--config` (default `config.dist.yml`). `make generate` runs them in order.
+
+```bash
+# 1- Fetch the organization repositories
+$ php bin/console traces:fetch:repositories
+## gh_repositories.json
+
+# 2- Fetch contributors and their commits (-r limits it to one repository)
+$ php bin/console traces:fetch:contributors -r <repository>
+## contributors.json
+
+# 3- Fetch merged pull requests
+$ php bin/console traces:fetch:pullrequests:merged
+## gh_pullrequests.json
+
+# 4- Fetch every pull request and its reviews
+$ php bin/console traces:fetch:pullrequests:all
+## gh_pullrequests_all.json
+
+# 5- Fetch issues (pull requests excluded)
+$ php bin/console traces:fetch:issues
+## gh_issues.json
+
+# 6- Fetch published security advisories and their credits
+$ php bin/console traces:fetch:security-advisories
+## gh_security_advisories.json
+
+# 7- Generate contributor statistics
+$ php bin/console traces:generate:contributors
+## contributors_prs.json
+
+# 8- Generate the newcomers list
+$ php bin/console traces:generate:newcontributors --limitNew=10
+## newcontributors.json
+
+# 9- Generate the reviewers/issues/pull-requests leaderboards
+$ php bin/console traces:generate:topstats
+## top_reviewers.json, top_issues.json, top_pullrequests.json
+## and contributors_prs.json is enriched with reviews / issuesOpened / pullRequestsOpened
+
+# 10- Generate the security contributors leaderboard
+$ php bin/console traces:generate:topsecurity
+## top_security.json
+```
+
+## Configuration
+
+See `config.dist.yml`.
+
+Option               | Description
+---------------------|-------------------------------------------------------------------------
+organization         | GitHub organization to read from. Required.
+exclusions           | Logins to leave out (bots, service accounts).
+keepExcludedUsers    | Flag excluded contributors instead of filtering them out.
+fieldsWhitelist      | Fields kept from the API result. Leave blank to keep them all.
+extractEmailDomain   | Extract the user's email domain into the generated file.
+keepedRepositories   | Archived repositories to keep anyway.
+repositoryCategories | Repositories grouped by category. Anything unlisted falls into `others`.
+
+## Development
+
+```bash
+make qa       # cs + stan + test
+make cs-fix   # apply the coding standard
+```
+
+The project follows the [Sylius coding standard](https://github.com/Sylius-Labs/CodingStandard),
+is analysed with PHPStan and tested with PHPUnit.
 
 ## License
 
-This project is released under the MIT license.
+MIT — see [LICENSE.md](LICENSE.md). Copyright (c) Since 2007 PrestaShop.
