@@ -2,7 +2,11 @@
     "name": "guiziweb/traces",
     "description": "A simple CLI tool to generate information about GitHub contributors of a repository",
     "type": "project",
-    "keywords": ["contributors", "prestashop"],
+    "keywords": [
+        "contributors",
+        "github",
+        "statistics"
+    ],
     "require": {
         "knplabs/github-api": "^3.14",
         "symfony/http-client": "^8.0",
@@ -21,6 +25,9 @@
         {
             "name": "PrestaShop SA",
             "email": "contact@prestashop.com"
+        },
+        {
+            "name": "Guiziweb"
         }
     ],
     "autoload": {
