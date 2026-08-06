@@ -1,6 +1,6 @@
-.PHONY: qa cs cs-fix stan test coverage hooks clean generate
+.PHONY: qa cs cs-fix stan psalm test coverage hooks clean generate
 
-qa: cs stan coverage
+qa: cs stan psalm coverage
 
 hooks:
 	git config core.hooksPath .githooks
@@ -13,6 +13,9 @@ cs-fix:
 
 stan:
 	vendor/bin/phpstan analyse -c phpstan.neon.dist
+
+psalm:
+	vendor/bin/psalm --no-progress
 
 test:
 	vendor/bin/phpunit
