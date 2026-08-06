@@ -33,8 +33,6 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        parent::execute($input, $output);
-
         $this->orgRepositories = $this->store->read(DataFile::Repositories);
 
         $this->io->text(sprintf('%d repositories to scan.', count($this->orgRepositories)));

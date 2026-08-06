@@ -39,8 +39,6 @@ class GenerateNewContributorsCommand extends AbstractCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        parent::execute($input, $output);
-
         $contributors = $this->store->read(DataFile::Contributors);
 
         $pullRequests = [];

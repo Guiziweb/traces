@@ -29,8 +29,6 @@ class FetchRepositoriesCommand extends AbstractCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        parent::execute($input, $output);
-
         $repositories = $this->fetchOrgRepositories();
         $this->store->write(DataFile::Repositories, $repositories);
 

@@ -43,8 +43,6 @@ class FetchPullRequestsAllCommand extends AbstractCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        parent::execute($input, $output);
-
         $repository = $input->getOption('repository');
         if (!empty($repository)) {
             $this->orgRepositories = [$repository];

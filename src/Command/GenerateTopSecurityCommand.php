@@ -28,8 +28,6 @@ class GenerateTopSecurityCommand extends AbstractCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        parent::execute($input, $output);
-
         $advisories = $this->store->read(DataFile::SecurityAdvisories);
         $contributors = $this->store->exists(DataFile::ContributorsPullRequests)
             ? $this->store->read(DataFile::ContributorsPullRequests)

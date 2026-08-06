@@ -33,13 +33,11 @@ abstract class AbstractCommand extends Command
         $this->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml');
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    protected function initialize(InputInterface $input, OutputInterface $output): void
     {
         $this->io = new SymfonyStyle($input, $output);
         $this->configuration = $this->configurationLoader->load($input->getOption('config'));
         $this->startedAt = time();
-
-        return 0;
     }
 
     protected function done(string $message): int

@@ -31,8 +31,6 @@ class GenerateContributorsCommand extends AbstractCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        parent::execute($input, $output);
-
         $stored = $this->store->read(DataFile::PullRequests)['pullRequests'];
         $discarded = 0;
         $pullRequests = [];

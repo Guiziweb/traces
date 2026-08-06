@@ -32,8 +32,6 @@ class GenerateTopStatsCommand extends AbstractCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        parent::execute($input, $output);
-
         $pullRequests = $this->store->read(DataFile::PullRequestsAll);
         $issues = $this->store->read(DataFile::Issues);
         $contributors = $this->store->read(DataFile::ContributorsPullRequests);

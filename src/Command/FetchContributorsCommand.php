@@ -42,8 +42,6 @@ class FetchContributorsCommand extends AbstractCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        parent::execute($input, $output);
-
         $repository = $input->getOption('repository');
         $repositories = empty($repository) ? $this->store->read(DataFile::Repositories) : [$repository];
 
