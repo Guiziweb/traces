@@ -84,6 +84,16 @@ final class ActivityAggregatorTest extends TestCase
         self::assertSame(['2026' => 2], $activity['issuesOpened']->byYear['pamil']);
     }
 
+    public function testAnIssueWithoutAnAuthorIsSkipped(): void
+    {
+        $activity = $this->aggregator->aggregate([], [
+            ['login' => null, 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z'],
+            ['login' => 'pamil', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z'],
+        ], $this->configuration);
+
+        self::assertSame(['pamil' => 1], $activity['issuesOpened']->totals);
+    }
+
     public function testItSplitsReviewsAndIssuesPerCategory(): void
     {
         $activity = $this->aggregator->aggregate([

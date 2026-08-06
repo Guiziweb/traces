@@ -57,6 +57,22 @@ final class GenerateTopSecurityCommandTest extends CommandTestCase
         self::assertSame([], $this->store->read(DataFile::TopSecurity)['items']);
     }
 
+    public function testItNamesTheContributorsItAlreadyKnows(): void
+    {
+        $this->given(DataFile::ContributorsPullRequests, [
+            'gsadee' => ['login' => 'gsadee', 'name' => 'Grzegorz', 'avatar_url' => 'a', 'html_url' => 'h'],
+        ]);
+        $this->given(DataFile::SecurityAdvisories, [[
+            'ghsa_id' => 'GHSA-1',
+            'repository' => 'Sylius',
+            'credits' => [['login' => 'gsadee', 'type' => 'reporter', 'avatar_url' => '', 'html_url' => '']],
+        ]]);
+
+        $this->execute($this->command());
+
+        self::assertSame('Grzegorz', $this->store->read(DataFile::TopSecurity)['items'][0]['name']);
+    }
+
     private function command(): GenerateTopSecurityCommand
     {
         return new GenerateTopSecurityCommand(

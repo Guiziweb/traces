@@ -11,6 +11,7 @@ use Guiziweb\Traces\Command\FetchIssuesCommand;
 use Guiziweb\Traces\Model\IssueMapper;
 use Guiziweb\Traces\Storage\DataFile;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Console\Tester\CommandTester;
 
 #[CoversClass(FetchIssuesCommand::class)]
 final class FetchIssuesCommandTest extends CommandTestCase
@@ -55,6 +56,16 @@ final class FetchIssuesCommandTest extends CommandTestCase
         $issues = $this->store->read(DataFile::Issues);
         self::assertCount(1, $issues);
         self::assertSame(1, $issues[0]['number']);
+    }
+
+    public function testTheRepositoryOptionNarrowsTheScan(): void
+    {
+        $this->given(DataFile::Repositories, ['Sylius', 'RefundPlugin', 'Stack']);
+
+        $tester = new CommandTester($this->command([$this->issue(1, 'gsadee', 'Sylius')]));
+        $tester->execute(['--config' => $this->configFile, '--repository' => 'Sylius']);
+
+        self::assertStringContainsString('1 repositories to scan', $tester->getDisplay());
     }
 
     /**

@@ -9,6 +9,7 @@ use Guiziweb\Traces\Command\FetchSecurityAdvisoriesCommand;
 use Guiziweb\Traces\Model\AdvisoryMapper;
 use Guiziweb\Traces\Storage\DataFile;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Console\Tester\CommandTester;
 
 #[CoversClass(FetchSecurityAdvisoriesCommand::class)]
 final class FetchSecurityAdvisoriesCommandTest extends CommandTestCase
@@ -62,6 +63,16 @@ final class FetchSecurityAdvisoriesCommandTest extends CommandTestCase
         $this->execute($this->command([]));
 
         self::assertSame([], $this->store->read(DataFile::SecurityAdvisories));
+    }
+
+    public function testTheRepositoryOptionNarrowsTheScan(): void
+    {
+        $this->given(DataFile::Repositories, ['Sylius', 'RefundPlugin', 'Stack']);
+
+        $tester = new CommandTester($this->command([$this->advisory('GHSA-1')]));
+        $tester->execute(['--config' => $this->configFile, '--repository' => 'Sylius']);
+
+        self::assertStringContainsString('1 repositories to scan', $tester->getDisplay());
     }
 
     /**

@@ -1,6 +1,6 @@
-.PHONY: qa cs cs-fix stan test hooks clean generate
+.PHONY: qa cs cs-fix stan test coverage hooks clean generate
 
-qa: cs stan test
+qa: cs stan coverage
 
 hooks:
 	git config core.hooksPath .githooks
@@ -16,6 +16,10 @@ stan:
 
 test:
 	vendor/bin/phpunit
+
+coverage:
+	vendor/bin/phpunit --coverage-clover var/clover.xml
+	vendor/bin/coverage-check var/clover.xml 100
 
 clean:
 	rm -f contributors.json

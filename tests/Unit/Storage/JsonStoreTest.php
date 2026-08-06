@@ -93,6 +93,20 @@ final class JsonStoreTest extends TestCase
         $this->store->write(DataFile::Repositories, [fopen('php://memory', 'r')]);
     }
 
+    public function testItReportsAFileItCannotWrite(): void
+    {
+        chmod($this->directory, 0o500);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('gh_repositories.json could not be written.');
+
+        try {
+            $this->store->write(DataFile::Repositories, []);
+        } finally {
+            chmod($this->directory, 0o700);
+        }
+    }
+
     public function testEveryFileNamesTheCommandThatProducesIt(): void
     {
         foreach (DataFile::cases() as $file) {

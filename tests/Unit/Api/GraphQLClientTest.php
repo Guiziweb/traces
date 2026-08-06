@@ -32,6 +32,24 @@ final class GraphQLClientTest extends TestCase
         self::assertSame(3, $attempts);
     }
 
+    public function testItGivesUpOnceTheAttemptsAreExhausted(): void
+    {
+        $attempts = 0;
+        $client = $this->clientCalling(function () use (&$attempts): array {
+            ++$attempts;
+
+            throw new ApiLimitExceedException(5000);
+        });
+
+        $this->expectException(ApiLimitExceedException::class);
+
+        try {
+            $client->execute('query');
+        } finally {
+            self::assertSame(5, $attempts);
+        }
+    }
+
     public function testItGivesUpImmediatelyOnADefinitiveFailure(): void
     {
         $attempts = 0;
