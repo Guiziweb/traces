@@ -32,13 +32,15 @@ class GenerateTopStatsCommand extends AbstractCommand
         );
 
         foreach ([
-            [DataFile::TopReviewers, 'reviews', 'reviewsByYear'],
-            [DataFile::TopIssues, 'issuesOpened', 'issuesOpenedByYear'],
-            [DataFile::TopPullRequests, 'pullRequestsOpened', 'pullRequestsOpenedByYear'],
-        ] as [$file, $counts, $countsByYear]) {
+            [DataFile::TopReviewers, 'reviews'],
+            [DataFile::TopIssues, 'issuesOpened'],
+            [DataFile::TopPullRequests, 'pullRequestsOpened'],
+        ] as [$file, $metric]) {
+            $breakdown = $activity[$metric];
+
             $this->store->write($file, $this->rankingBuilder->build(
-                $activity[$counts],
-                $activity[$countsByYear],
+                $breakdown->totals,
+                $breakdown->byYear,
                 $contributors,
                 $identities,
                 $this->configuration,

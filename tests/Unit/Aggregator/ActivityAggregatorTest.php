@@ -33,8 +33,8 @@ final class ActivityAggregatorTest extends TestCase
             ['login' => 'pamil', 'repository' => 'Sylius', 'createdAt' => '2026-02-01T10:00:00Z', 'reviewers' => []],
         ], [], $this->configuration);
 
-        self::assertSame(['loic425' => 2, 'pamil' => 1], $activity['pullRequestsOpened']);
-        self::assertSame(['2026' => 1, '2025' => 1], $activity['pullRequestsOpenedByYear']['loic425']);
+        self::assertSame(['loic425' => 2, 'pamil' => 1], $activity['pullRequestsOpened']->totals);
+        self::assertSame(['2026' => 1, '2025' => 1], $activity['pullRequestsOpened']->byYear['loic425']);
     }
 
     public function testItCountsReviewsForTheReviewer(): void
@@ -46,7 +46,7 @@ final class ActivityAggregatorTest extends TestCase
             ]],
         ], [], $this->configuration);
 
-        self::assertSame(['pamil' => 1, 'Zales0123' => 1], $activity['reviews']);
+        self::assertSame(['pamil' => 1, 'Zales0123' => 1], $activity['reviews']->totals);
     }
 
     public function testItSkipsSelfReviews(): void
@@ -58,7 +58,7 @@ final class ActivityAggregatorTest extends TestCase
             ]],
         ], [], $this->configuration);
 
-        self::assertSame(['pamil' => 1], $activity['reviews']);
+        self::assertSame(['pamil' => 1], $activity['reviews']->totals);
     }
 
     public function testAReviewCountsEvenWhenThePullRequestAuthorIsGone(): void
@@ -69,8 +69,8 @@ final class ActivityAggregatorTest extends TestCase
             ]],
         ], [], $this->configuration);
 
-        self::assertSame(['pamil' => 1], $activity['reviews']);
-        self::assertSame([], $activity['pullRequestsOpened']);
+        self::assertSame(['pamil' => 1], $activity['reviews']->totals);
+        self::assertSame([], $activity['pullRequestsOpened']->totals);
     }
 
     public function testItCountsOpenedIssues(): void
@@ -80,8 +80,8 @@ final class ActivityAggregatorTest extends TestCase
             ['login' => 'pamil', 'repository' => 'Sylius', 'createdAt' => '2026-02-05T10:00:00Z'],
         ], $this->configuration);
 
-        self::assertSame(['pamil' => 2], $activity['issuesOpened']);
-        self::assertSame(['2026' => 2], $activity['issuesOpenedByYear']['pamil']);
+        self::assertSame(['pamil' => 2], $activity['issuesOpened']->totals);
+        self::assertSame(['2026' => 2], $activity['issuesOpened']->byYear['pamil']);
     }
 
     public function testItSplitsReviewsAndIssuesPerCategory(): void
@@ -97,8 +97,23 @@ final class ActivityAggregatorTest extends TestCase
             ['login' => 'pamil', 'repository' => '.github', 'createdAt' => '2026-01-05T10:00:00Z'],
         ], $this->configuration);
 
-        self::assertSame(['core' => 1, 'tools' => 1], $activity['reviewsByCategory']['pamil']);
-        self::assertSame(['tools' => 1], $activity['issuesOpenedByCategory']['pamil']);
+        self::assertSame(['core' => 1, 'tools' => 1], $activity['reviews']->categoriesOf('pamil'));
+        self::assertSame(['tools' => 1], $activity['issuesOpened']->categoriesOf('pamil'));
+    }
+
+    public function testItSplitsReviewsAndIssuesPerRepository(): void
+    {
+        $activity = $this->aggregator->aggregate([
+            ['login' => 'loic425', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z', 'reviewers' => [
+                ['login' => 'pamil', 'submittedAt' => '2026-01-06T10:00:00Z'],
+            ]],
+        ], [
+            ['login' => 'pamil', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z'],
+            ['login' => 'pamil', 'repository' => '.github', 'createdAt' => '2026-01-05T10:00:00Z'],
+        ], $this->configuration);
+
+        self::assertSame(['Sylius' => 1], $activity['reviews']->repositoriesOf('pamil'));
+        self::assertSame(['Sylius' => 1, '.github' => 1], $activity['issuesOpened']->repositoriesOf('pamil'));
     }
 
     public function testAnUncategorisedRepositoryFallsBack(): void
@@ -108,7 +123,7 @@ final class ActivityAggregatorTest extends TestCase
             ['login' => 'pamil', 'createdAt' => '2026-01-05T10:00:00Z'],
         ], $this->configuration);
 
-        self::assertSame([Configuration::FALLBACK_CATEGORY => 2], $activity['issuesOpenedByCategory']['pamil']);
+        self::assertSame([Configuration::FALLBACK_CATEGORY => 2], $activity['issuesOpened']->categoriesOf('pamil'));
     }
 
     public function testItEnrichesContributorsWithTheirActivity(): void
@@ -135,5 +150,7 @@ final class ActivityAggregatorTest extends TestCase
 
         self::assertSame(['total' => 3, 'reviews' => 0, 'issues' => 1], $contributors['loic425']['categories']['core']);
         self::assertSame(['total' => 0, 'reviews' => 0, 'issues' => 0], $contributors['loic425']['categories']['tools']);
+        self::assertSame(['Sylius' => 1], $contributors['loic425']['issuesOpenedByRepository']);
+        self::assertSame([], $contributors['unknown']['issuesOpenedByRepository']);
     }
 }
