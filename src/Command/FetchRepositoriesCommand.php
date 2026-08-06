@@ -6,6 +6,7 @@ namespace Guiziweb\Traces\Command;
 
 use Guiziweb\Traces\Api\Connection;
 use Guiziweb\Traces\Api\GraphQLPaginator;
+use Guiziweb\Traces\Config\Configuration;
 use Guiziweb\Traces\Config\ConfigurationLoader;
 use Guiziweb\Traces\Storage\DataFile;
 use Guiziweb\Traces\Storage\JsonStore;
@@ -31,6 +32,20 @@ class FetchRepositoriesCommand extends AbstractCommand
     {
         $repositories = $this->fetchOrgRepositories();
         $this->store->write(DataFile::Repositories, $repositories);
+
+        $uncategorised = array_diff(
+            $repositories,
+            $this->configuration->mirroredRepositories,
+            ...array_values($this->configuration->repositoryCategories),
+        );
+
+        if ($uncategorised !== []) {
+            $this->io->warning(sprintf(
+                'Not categorised, and left in `%s`: %s',
+                Configuration::FALLBACK_CATEGORY,
+                implode(', ', $uncategorised),
+            ));
+        }
 
         return $this->done(sprintf('%d repositories fetched', count($repositories)));
     }
