@@ -21,7 +21,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 class FetchPullRequestsMergedCommand extends AbstractCommand
 {
     /** @var array<string> */
-    protected array $orgRepositories = [];
+    private array $orgRepositories = [];
 
     public function __construct(
         private readonly GraphQLPaginator $paginator,
@@ -29,11 +29,6 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
         ConfigurationLoader $configurationLoader,
     ) {
         parent::__construct($store, $configurationLoader);
-    }
-
-    protected function configure(): void
-    {
-        parent::configure();
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -91,7 +86,7 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
             }
             GRAPHQL;
 
-        $progress = new RepositoryProgress($this->output, count($this->orgRepositories));
+        $progress = new RepositoryProgress($this->io, count($this->orgRepositories));
         $progress->start();
 
         foreach ($this->orgRepositories as $repository) {

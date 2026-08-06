@@ -23,7 +23,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 class FetchPullRequestsAllCommand extends AbstractCommand
 {
     /** @var array<string> */
-    protected array $orgRepositories = [];
+    private array $orgRepositories = [];
 
     public function __construct(
         private readonly GraphQLPaginator $paginator,
@@ -102,7 +102,7 @@ class FetchPullRequestsAllCommand extends AbstractCommand
             }
             GRAPHQL;
 
-        $progress = new RepositoryProgress($this->output, count($this->orgRepositories));
+        $progress = new RepositoryProgress($this->io, count($this->orgRepositories));
         $progress->start();
 
         foreach ($this->orgRepositories as $repository) {

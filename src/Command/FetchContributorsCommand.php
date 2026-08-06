@@ -63,7 +63,7 @@ class FetchContributorsCommand extends AbstractCommand
         $this->io->text(sprintf('%d repositories to scan.', count($repositories)));
 
         $users = [];
-        $progressBar = new ProgressBar($this->output, count($repositories));
+        $progressBar = new ProgressBar($this->io, count($repositories));
         $progressBar->start();
 
         foreach ($repositories as $repository) {

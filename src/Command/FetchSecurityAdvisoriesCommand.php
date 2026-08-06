@@ -22,7 +22,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 class FetchSecurityAdvisoriesCommand extends AbstractCommand
 {
     /** @var array<string> */
-    protected array $orgRepositories = [];
+    private array $orgRepositories = [];
 
     public function __construct(
         private readonly RestClient $rest,
@@ -62,7 +62,7 @@ class FetchSecurityAdvisoriesCommand extends AbstractCommand
         $advisories = [];
         $this->store->remove(DataFile::SecurityAdvisories);
 
-        $progress = new RepositoryProgress($this->output, count($this->orgRepositories));
+        $progress = new RepositoryProgress($this->io, count($this->orgRepositories));
         $progress->start();
 
         foreach ($this->orgRepositories as $repository) {

@@ -15,8 +15,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 abstract class AbstractCommand extends Command
 {
-    protected OutputInterface $output;
-
     protected SymfonyStyle $io;
 
     protected Configuration $configuration;
@@ -37,7 +35,6 @@ abstract class AbstractCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->output = $output;
         $this->io = new SymfonyStyle($input, $output);
         $this->configuration = $this->configurationLoader->load($input->getOption('config'));
         $this->startedAt = time();
