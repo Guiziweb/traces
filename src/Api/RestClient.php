@@ -25,7 +25,11 @@ class RestClient
         /** @var Repo $repo */
         $repo = $this->client->api('repo');
 
-        return (new ResultPager($this->client))->fetchAll($repo, 'contributors', [$organization, $repository]);
+        try {
+            return (new ResultPager($this->client))->fetchAll($repo, 'contributors', [$organization, $repository]);
+        } catch (TransportException) {
+            return [];
+        }
     }
 
     /**
