@@ -53,6 +53,10 @@ final readonly class JsonStore
             throw new RuntimeException(sprintf('%s could not be encoded: %s', $file->value, json_last_error_msg()));
         }
 
+        if (!is_dir($this->directory) && !mkdir($this->directory, 0o775, true) && !is_dir($this->directory)) {
+            throw new RuntimeException(sprintf('%s could not be created.', $this->directory));
+        }
+
         if (file_put_contents($this->path($file), $encoded) === false) {
             throw new RuntimeException(sprintf('%s could not be written.', $file->value));
         }

@@ -9,15 +9,4 @@
 config.yml
 
 # Generated files
-contributors.json
-contributors_prs.json
-gh_pullrequests.json
-gh_repositories.json
-newcontributors.json
-gh_issues.json
-gh_pullrequests_all.json
-gh_security_advisories.json
-top_reviewers.json
-top_issues.json
-top_pullrequests.json
-top_security.json
+/output/
