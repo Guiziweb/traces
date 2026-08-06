@@ -40,7 +40,11 @@ class RestClient
         /** @var User $user */
         $user = $this->client->api('user');
 
-        return $user->show($login);
+        try {
+            return $user->show($login);
+        } catch (TransportException) {
+            return [];
+        }
     }
 
     /**

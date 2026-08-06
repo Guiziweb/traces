@@ -72,8 +72,10 @@ class FetchContributorsCommand extends AbstractCommand
                     continue;
                 }
 
+                $profile = $this->rest->getUser($login) ?: $contributor;
+
                 $users[$login] ??= $this->commitsAggregator->initialise(
-                    $this->profileMapper->fromUser($this->rest->getUser($login), $this->configuration),
+                    $this->profileMapper->fromUser($profile, $this->configuration),
                     $this->configuration,
                 );
 
