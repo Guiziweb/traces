@@ -18,7 +18,8 @@
         "symfony/dependency-injection": "^8.0",
         "symfony/config": "^8.0",
         "symfony/clock": "^8.0",
-        "symfony/cache": "^8.0"
+        "symfony/cache": "^8.0",
+        "symfony/filesystem": "^8.0"
     },
     "license": "MIT",
     "authors": [
@@ -53,6 +54,7 @@
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-symfony": "^2.0",
         "sylius-labs/coding-standard": "^4.5",
-        "phpunit/phpunit": "^11.5"
+        "phpunit/phpunit": "^11.5",
+        "rregeer/phpunit-coverage-check": "^0.3.1"
     }
 }

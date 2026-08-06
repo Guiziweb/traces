@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace Guiziweb\Traces\Storage;
 
 use RuntimeException;
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 
 final readonly class JsonStore
 {
+    private Filesystem $filesystem;
+
     public function __construct(private string $directory)
     {
+        $this->filesystem = new Filesystem();
     }
 
     public function exists(DataFile $file): bool
     {
-        return is_readable($this->path($file));
+        return $this->filesystem->exists($this->path($file));
     }
 
     /**
@@ -22,10 +27,7 @@ final readonly class JsonStore
      */
     public function read(DataFile $file): array
     {
-        $path = $this->path($file);
-        $raw = @file_get_contents($path);
-
-        if ($raw === false) {
+        if (!$this->exists($file)) {
             throw new RuntimeException(sprintf(
                 '%s is missing. Please execute `php bin/console %s`',
                 $file->value,
@@ -33,7 +35,7 @@ final readonly class JsonStore
             ));
         }
 
-        $decoded = json_decode($raw, true);
+        $decoded = json_decode($this->filesystem->readFile($this->path($file)), true);
 
         if (!is_array($decoded)) {
             throw new RuntimeException(sprintf('%s does not contain a JSON array.', $file->value));
@@ -53,22 +55,16 @@ final readonly class JsonStore
             throw new RuntimeException(sprintf('%s could not be encoded: %s', $file->value, json_last_error_msg()));
         }
 
-        if (!is_dir($this->directory) && !mkdir($this->directory, 0o775, true) && !is_dir($this->directory)) {
-            throw new RuntimeException(sprintf('%s could not be created.', $this->directory));
-        }
-
-        if (file_put_contents($this->path($file), $encoded) === false) {
-            throw new RuntimeException(sprintf('%s could not be written.', $file->value));
+        try {
+            $this->filesystem->dumpFile($this->path($file), $encoded);
+        } catch (IOException $exception) {
+            throw new RuntimeException(sprintf('%s could not be written.', $file->value), previous: $exception);
         }
     }
 
     public function remove(DataFile $file): void
     {
-        $path = $this->path($file);
-
-        if (is_file($path)) {
-            unlink($path);
-        }
+        $this->filesystem->remove($this->path($file));
     }
 
     private function path(DataFile $file): string
