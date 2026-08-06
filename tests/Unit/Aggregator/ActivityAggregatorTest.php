@@ -7,6 +7,10 @@ namespace Guiziweb\Traces\Tests\Unit\Aggregator;
 use Guiziweb\Traces\Aggregator\ActivityAggregator;
 use Guiziweb\Traces\Config\Configuration;
 use Guiziweb\Traces\Model\ContributorCollection;
+use Guiziweb\Traces\Model\Issue;
+use Guiziweb\Traces\Model\Person;
+use Guiziweb\Traces\Model\Review;
+use Guiziweb\Traces\Model\ReviewedPullRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -29,9 +33,9 @@ final class ActivityAggregatorTest extends TestCase
     public function testItCountsOpenedPullRequestsPerAuthor(): void
     {
         $activity = $this->aggregator->aggregate([
-            ['login' => 'loic425', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z', 'reviewers' => []],
-            ['login' => 'loic425', 'repository' => 'Sylius', 'createdAt' => '2025-06-01T10:00:00Z', 'reviewers' => []],
-            ['login' => 'pamil', 'repository' => 'Sylius', 'createdAt' => '2026-02-01T10:00:00Z', 'reviewers' => []],
+            $this->pullRequest('loic425', 'Sylius', '2026-01-05T10:00:00Z'),
+            $this->pullRequest('loic425', 'Sylius', '2025-06-01T10:00:00Z'),
+            $this->pullRequest('pamil', 'Sylius', '2026-02-01T10:00:00Z'),
         ], [], $this->configuration);
 
         self::assertSame(['loic425' => 2, 'pamil' => 1], $activity['pullRequestsOpened']->totals);
@@ -41,10 +45,7 @@ final class ActivityAggregatorTest extends TestCase
     public function testItCountsReviewsForTheReviewer(): void
     {
         $activity = $this->aggregator->aggregate([
-            ['login' => 'loic425', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z', 'reviewers' => [
-                ['login' => 'pamil', 'submittedAt' => '2026-01-06T10:00:00Z'],
-                ['login' => 'Zales0123', 'submittedAt' => '2026-01-07T10:00:00Z'],
-            ]],
+            $this->pullRequest('loic425', 'Sylius', '2026-01-05T10:00:00Z', ['pamil', 'Zales0123']),
         ], [], $this->configuration);
 
         self::assertSame(['pamil' => 1, 'Zales0123' => 1], $activity['reviews']->totals);
@@ -53,10 +54,7 @@ final class ActivityAggregatorTest extends TestCase
     public function testItSkipsSelfReviews(): void
     {
         $activity = $this->aggregator->aggregate([
-            ['login' => 'loic425', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z', 'reviewers' => [
-                ['login' => 'loic425', 'submittedAt' => '2026-01-06T10:00:00Z'],
-                ['login' => 'pamil', 'submittedAt' => '2026-01-06T10:00:00Z'],
-            ]],
+            $this->pullRequest('loic425', 'Sylius', '2026-01-05T10:00:00Z', ['loic425', 'pamil']),
         ], [], $this->configuration);
 
         self::assertSame(['pamil' => 1], $activity['reviews']->totals);
@@ -65,20 +63,29 @@ final class ActivityAggregatorTest extends TestCase
     public function testAReviewCountsEvenWhenThePullRequestAuthorIsGone(): void
     {
         $activity = $this->aggregator->aggregate([
-            ['login' => null, 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z', 'reviewers' => [
-                ['login' => 'pamil', 'submittedAt' => '2026-01-06T10:00:00Z'],
-            ]],
+            $this->pullRequest(null, 'Sylius', '2026-01-05T10:00:00Z', ['pamil']),
         ], [], $this->configuration);
 
         self::assertSame(['pamil' => 1], $activity['reviews']->totals);
         self::assertSame([], $activity['pullRequestsOpened']->totals);
     }
 
+    public function testAReviewFromADeletedAccountIsSkipped(): void
+    {
+        $pullRequest = new ReviewedPullRequest(1, new Person('loic425'), 'Sylius', '2026-01-05T10:00:00Z', [
+            new Review(new Person(null), '2026-01-06T10:00:00Z'),
+        ]);
+
+        $activity = $this->aggregator->aggregate([$pullRequest], [], $this->configuration);
+
+        self::assertSame([], $activity['reviews']->totals);
+    }
+
     public function testItCountsOpenedIssues(): void
     {
         $activity = $this->aggregator->aggregate([], [
-            ['login' => 'pamil', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z'],
-            ['login' => 'pamil', 'repository' => 'Sylius', 'createdAt' => '2026-02-05T10:00:00Z'],
+            $this->issue('pamil', 'Sylius', '2026-01-05T10:00:00Z'),
+            $this->issue('pamil', 'Sylius', '2026-02-05T10:00:00Z'),
         ], $this->configuration);
 
         self::assertSame(['pamil' => 2], $activity['issuesOpened']->totals);
@@ -88,8 +95,8 @@ final class ActivityAggregatorTest extends TestCase
     public function testAnIssueWithoutAnAuthorIsSkipped(): void
     {
         $activity = $this->aggregator->aggregate([], [
-            ['login' => null, 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z'],
-            ['login' => 'pamil', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z'],
+            $this->issue(null, 'Sylius', '2026-01-05T10:00:00Z'),
+            $this->issue('pamil', 'Sylius', '2026-01-05T10:00:00Z'),
         ], $this->configuration);
 
         self::assertSame(['pamil' => 1], $activity['issuesOpened']->totals);
@@ -98,14 +105,10 @@ final class ActivityAggregatorTest extends TestCase
     public function testItSplitsReviewsAndIssuesPerCategory(): void
     {
         $activity = $this->aggregator->aggregate([
-            ['login' => 'loic425', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z', 'reviewers' => [
-                ['login' => 'pamil', 'submittedAt' => '2026-01-06T10:00:00Z'],
-            ]],
-            ['login' => 'loic425', 'repository' => '.github', 'createdAt' => '2026-01-05T10:00:00Z', 'reviewers' => [
-                ['login' => 'pamil', 'submittedAt' => '2026-01-06T10:00:00Z'],
-            ]],
+            $this->pullRequest('loic425', 'Sylius', '2026-01-05T10:00:00Z', ['pamil']),
+            $this->pullRequest('loic425', '.github', '2026-01-05T10:00:00Z', ['pamil']),
         ], [
-            ['login' => 'pamil', 'repository' => '.github', 'createdAt' => '2026-01-05T10:00:00Z'],
+            $this->issue('pamil', '.github', '2026-01-05T10:00:00Z'),
         ], $this->configuration);
 
         self::assertSame(['core' => 1, 'tools' => 1], $activity['reviews']->categoriesOf('pamil'));
@@ -115,12 +118,10 @@ final class ActivityAggregatorTest extends TestCase
     public function testItSplitsReviewsAndIssuesPerRepository(): void
     {
         $activity = $this->aggregator->aggregate([
-            ['login' => 'loic425', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z', 'reviewers' => [
-                ['login' => 'pamil', 'submittedAt' => '2026-01-06T10:00:00Z'],
-            ]],
+            $this->pullRequest('loic425', 'Sylius', '2026-01-05T10:00:00Z', ['pamil']),
         ], [
-            ['login' => 'pamil', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z'],
-            ['login' => 'pamil', 'repository' => '.github', 'createdAt' => '2026-01-05T10:00:00Z'],
+            $this->issue('pamil', 'Sylius', '2026-01-05T10:00:00Z'),
+            $this->issue('pamil', '.github', '2026-01-05T10:00:00Z'),
         ], $this->configuration);
 
         self::assertSame(['Sylius' => 1], $activity['reviews']->repositoriesOf('pamil'));
@@ -130,20 +131,19 @@ final class ActivityAggregatorTest extends TestCase
     public function testAnUncategorisedRepositoryFallsBack(): void
     {
         $activity = $this->aggregator->aggregate([], [
-            ['login' => 'pamil', 'repository' => 'Unknown', 'createdAt' => '2026-01-05T10:00:00Z'],
-            ['login' => 'pamil', 'createdAt' => '2026-01-05T10:00:00Z'],
+            $this->issue('pamil', 'Unknown', '2026-01-05T10:00:00Z'),
+            $this->issue('pamil', '', '2026-01-05T10:00:00Z'),
         ], $this->configuration);
 
         self::assertSame([Configuration::FALLBACK_CATEGORY => 2], $activity['issuesOpened']->categoriesOf('pamil'));
+        self::assertSame(['Unknown' => 1], $activity['issuesOpened']->repositoriesOf('pamil'));
     }
 
     public function testItEnrichesContributorsWithTheirActivity(): void
     {
         $activity = $this->aggregator->aggregate(
-            [['login' => 'loic425', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z', 'reviewers' => [
-                ['login' => 'pamil', 'submittedAt' => '2026-01-06T10:00:00Z'],
-            ]]],
-            [['login' => 'loic425', 'repository' => 'Sylius', 'createdAt' => '2026-01-05T10:00:00Z']],
+            [$this->pullRequest('loic425', 'Sylius', '2026-01-05T10:00:00Z', ['pamil'])],
+            [$this->issue('loic425', 'Sylius', '2026-01-05T10:00:00Z')],
             $this->configuration,
         );
 
@@ -171,5 +171,27 @@ final class ActivityAggregatorTest extends TestCase
         self::assertSame(0, $loic->category('tools')->issues);
         self::assertSame(['Sylius' => 1], $loic->issuesOpenedByRepository);
         self::assertSame([], $unknown->issuesOpenedByRepository);
+    }
+
+    /**
+     * @param array<string> $reviewers
+     */
+    private function pullRequest(?string $login, string $repository, string $createdAt, array $reviewers = []): ReviewedPullRequest
+    {
+        return new ReviewedPullRequest(
+            1,
+            new Person($login),
+            $repository,
+            $createdAt,
+            array_map(
+                static fn (string $reviewer): Review => new Review(new Person($reviewer), '2026-01-06T10:00:00Z'),
+                $reviewers,
+            ),
+        );
+    }
+
+    private function issue(?string $login, string $repository, string $createdAt): Issue
+    {
+        return new Issue(1, new Person($login), $repository, $createdAt);
     }
 }

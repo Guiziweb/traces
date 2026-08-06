@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Guiziweb\Traces\Aggregator;
 
 use Guiziweb\Traces\Config\Configuration;
+use Guiziweb\Traces\Model\Advisory;
+use Guiziweb\Traces\Model\AdvisoryCredit;
 use Symfony\Component\Clock\ClockInterface;
 
 final readonly class SecurityRankingBuilder
@@ -18,20 +20,20 @@ final readonly class SecurityRankingBuilder
     }
 
     /**
-     * @param array<array{published_at?: string|null, credits?: array<array{login: string, avatar_url?: string|null, html_url?: string|null, type?: string|null}>}> $advisories
+     * @param iterable<Advisory>   $advisories
      * @param array<string, mixed> $contributors
      *
      * @return array{updatedAt: string, items: array<array<string, mixed>>}
      */
-    public function build(array $advisories, array $contributors, Configuration $configuration): array
+    public function build(iterable $advisories, array $contributors, Configuration $configuration): array
     {
         $counts = [];
         $identities = [];
 
         foreach ($advisories as $advisory) {
-            $publishedAt = $advisory['published_at'] ?? null;
+            $publishedAt = $advisory->publishedAt;
 
-            foreach ($this->familiesPerLogin($advisory['credits'] ?? [], $identities) as $login => $families) {
+            foreach ($this->familiesPerLogin($advisory->credits, $identities) as $login => $families) {
                 $counts[$login] ??= [
                     'count' => 0,
                     'countByYear' => [],
@@ -56,8 +58,8 @@ final readonly class SecurityRankingBuilder
     }
 
     /**
-     * @param array<array{login: string, avatar_url?: string|null, html_url?: string|null, type?: string|null}> $credits
-     * @param array<string, array{avatar_url: string, html_url: string}>                                        $identities
+     * @param array<AdvisoryCredit>                                     $credits
+     * @param array<string, array{avatar_url: string, html_url: string}> $identities
      *
      * @return array<string, array{research: bool, remediation: bool}>
      */
@@ -66,23 +68,22 @@ final readonly class SecurityRankingBuilder
         $perLogin = [];
 
         foreach ($credits as $credit) {
-            $type = $credit['type'] ?? '';
-            $isResearch = in_array($type, self::RESEARCH_TYPES, true);
-            $isRemediation = in_array($type, self::REMEDIATION_TYPES, true);
+            $isResearch = in_array($credit->type, self::RESEARCH_TYPES, true);
+            $isRemediation = in_array($credit->type, self::REMEDIATION_TYPES, true);
+            $login = $credit->person->login;
 
-            if (!$isResearch && !$isRemediation) {
+            if ($login === null || (!$isResearch && !$isRemediation)) {
                 continue;
             }
 
-            $login = $credit['login'];
             $perLogin[$login] = [
                 'research' => ($perLogin[$login]['research'] ?? false) || $isResearch,
                 'remediation' => ($perLogin[$login]['remediation'] ?? false) || $isRemediation,
             ];
 
             $identities[$login] ??= [
-                'avatar_url' => $credit['avatar_url'] ?? '',
-                'html_url' => $credit['html_url'] ?? 'https://github.com/' . $login,
+                'avatar_url' => $credit->person->avatarUrl ?? '',
+                'html_url' => $credit->person->htmlUrl ?? 'https://github.com/' . $login,
             ];
         }
 

@@ -6,49 +6,52 @@ namespace Guiziweb\Traces\Aggregator;
 
 use Guiziweb\Traces\Config\Configuration;
 use Guiziweb\Traces\Model\ContributorCollection;
+use Guiziweb\Traces\Model\Issue;
+use Guiziweb\Traces\Model\ReviewedPullRequest;
 
 final readonly class ActivityAggregator
 {
     /**
-     * @param array<array{login?: string|null, repository?: string|null, createdAt?: string|null, reviewers?: array<array{login: string, submittedAt?: string|null}>}> $pullRequests
-     * @param array<array{login?: string|null, repository?: string|null, createdAt?: string|null}>                                                                     $issues
+     * @param iterable<ReviewedPullRequest> $pullRequests
+     * @param iterable<Issue>               $issues
      *
      * @return array{reviews: Breakdown, issuesOpened: Breakdown, pullRequestsOpened: Breakdown}
      */
-    public function aggregate(array $pullRequests, array $issues, Configuration $configuration): array
+    public function aggregate(iterable $pullRequests, iterable $issues, Configuration $configuration): array
     {
         $reviews = new Breakdown();
         $issuesOpened = new Breakdown();
         $pullRequestsOpened = new Breakdown();
 
         foreach ($pullRequests as $pullRequest) {
-            $author = $pullRequest['login'] ?? null;
-            $repository = $pullRequest['repository'] ?? null;
-            $category = self::categoryOf($repository, $configuration);
+            $author = $pullRequest->author->login;
+            $repository = $pullRequest->repository;
+            $category = $configuration->categoryOf($repository);
 
             if ($author !== null) {
-                $pullRequestsOpened->add($author, $pullRequest['createdAt'] ?? null, $category, $repository);
+                $pullRequestsOpened->add($author, $pullRequest->createdAt, $category, $repository);
             }
 
-            foreach ($pullRequest['reviewers'] ?? [] as $reviewer) {
-                if ($reviewer['login'] === $author) {
+            foreach ($pullRequest->reviews as $review) {
+                if ($review->reviewer->login === null || $review->reviewer->login === $author) {
                     continue;
                 }
 
-                $reviews->add($reviewer['login'], $reviewer['submittedAt'] ?? null, $category, $repository);
+                $reviews->add($review->reviewer->login, $review->submittedAt, $category, $repository);
             }
         }
 
         foreach ($issues as $issue) {
-            $author = $issue['login'] ?? null;
-
-            if ($author === null) {
+            if ($issue->author->login === null) {
                 continue;
             }
 
-            $repository = $issue['repository'] ?? null;
-
-            $issuesOpened->add($author, $issue['createdAt'] ?? null, self::categoryOf($repository, $configuration), $repository);
+            $issuesOpened->add(
+                $issue->author->login,
+                $issue->createdAt,
+                $configuration->categoryOf($issue->repository),
+                $issue->repository,
+            );
         }
 
         return [
@@ -82,10 +85,5 @@ final readonly class ActivityAggregator
         }
 
         return $contributors;
-    }
-
-    private static function categoryOf(?string $repository, Configuration $configuration): string
-    {
-        return $repository === null ? Configuration::FALLBACK_CATEGORY : $configuration->categoryOf($repository);
     }
 }

@@ -6,6 +6,7 @@ namespace Guiziweb\Traces\Tests\Unit\Aggregator;
 
 use Guiziweb\Traces\Aggregator\SecurityRankingBuilder;
 use Guiziweb\Traces\Config\Configuration;
+use Guiziweb\Traces\Model\Advisory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -141,7 +142,7 @@ final class SecurityRankingBuilderTest extends TestCase
     }
 
     /**
-     * @param array<array<string, mixed>> $advisories
+     * @param array<Advisory> $advisories
      *
      * @return array<array<string, mixed>>
      */
@@ -152,12 +153,10 @@ final class SecurityRankingBuilderTest extends TestCase
 
     /**
      * @param array<array<string, mixed>> $credits
-     *
-     * @return array<string, mixed>
      */
-    private static function advisory(string $publishedAt, array $credits): array
+    private static function advisory(string $publishedAt, array $credits): Advisory
     {
-        return ['published_at' => $publishedAt, 'credits' => $credits];
+        return Advisory::fromStored(['published_at' => $publishedAt, 'credits' => $credits]);
     }
 
     /**

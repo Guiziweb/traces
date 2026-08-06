@@ -34,6 +34,23 @@ final readonly class Issue
     }
 
     /**
+     * @param array<string, mixed> $stored
+     */
+    public static function fromStored(array $stored): self
+    {
+        $number = $stored['number'] ?? null;
+        $repository = $stored['repository'] ?? null;
+        $createdAt = $stored['createdAt'] ?? null;
+
+        return new self(
+            is_int($number) ? $number : 0,
+            Person::fromProfile($stored),
+            is_string($repository) ? $repository : '',
+            is_string($createdAt) ? $createdAt : null,
+        );
+    }
+
+    /**
      * @return array{login: string|null, name: string|null, avatar_url: string|null, html_url: string|null, number: int, repository: string, createdAt: string|null}
      */
     public function toArray(): array

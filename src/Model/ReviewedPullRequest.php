@@ -38,6 +38,25 @@ final readonly class ReviewedPullRequest
     }
 
     /**
+     * @param array<string, mixed> $stored
+     */
+    public static function fromStored(array $stored): self
+    {
+        $number = $stored['number'] ?? null;
+        $repository = $stored['repository'] ?? null;
+        $createdAt = $stored['createdAt'] ?? null;
+        $reviewers = $stored['reviewers'] ?? null;
+
+        return new self(
+            is_int($number) ? $number : 0,
+            Person::fromProfile($stored),
+            is_string($repository) ? $repository : '',
+            is_string($createdAt) ? $createdAt : null,
+            Review::fromStoredNodes(is_array($reviewers) ? $reviewers : []),
+        );
+    }
+
+    /**
      * @return array{login: string|null, name: string|null, avatar_url: string|null, html_url: string|null, number: int, repository: string, createdAt: string|null, reviewers: array<array{login: string|null, name: string|null, avatar_url: string|null, html_url: string|null, submittedAt: string|null}>}
      */
     public function toArray(): array

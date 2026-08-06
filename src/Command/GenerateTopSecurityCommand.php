@@ -6,6 +6,7 @@ namespace Guiziweb\Traces\Command;
 
 use Guiziweb\Traces\Aggregator\SecurityRankingBuilder;
 use Guiziweb\Traces\Config\ConfigurationLoader;
+use Guiziweb\Traces\Model\Advisory;
 use Guiziweb\Traces\Storage\DataFile;
 use Guiziweb\Traces\Storage\JsonStore;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -29,7 +30,10 @@ final class GenerateTopSecurityCommand extends AbstractCommand
     #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $advisories = $this->store->readEntries(DataFile::SecurityAdvisories);
+        $advisories = array_map(
+            Advisory::fromStored(...),
+            $this->store->readEntries(DataFile::SecurityAdvisories),
+        );
         $contributors = $this->store->exists(DataFile::ContributorsPullRequests)
             ? $this->store->read(DataFile::ContributorsPullRequests)
             : [];

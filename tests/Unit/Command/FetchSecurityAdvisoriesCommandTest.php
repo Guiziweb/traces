@@ -6,7 +6,6 @@ namespace Guiziweb\Traces\Tests\Unit\Command;
 
 use Guiziweb\Traces\Api\RestClient;
 use Guiziweb\Traces\Command\FetchSecurityAdvisoriesCommand;
-use Guiziweb\Traces\Model\AdvisoryMapper;
 use Guiziweb\Traces\Storage\DataFile;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -96,6 +95,6 @@ final class FetchSecurityAdvisoriesCommandTest extends CommandTestCase
         $rest = $this->createMock(RestClient::class);
         $rest->method('getRepoSecurityAdvisories')->willReturn($nodes);
 
-        return new FetchSecurityAdvisoriesCommand($rest, new AdvisoryMapper(), $this->store, $this->loader());
+        return new FetchSecurityAdvisoriesCommand($rest, $this->store, $this->loader());
     }
 }

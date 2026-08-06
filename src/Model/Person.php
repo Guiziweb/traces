@@ -28,7 +28,7 @@ final readonly class Person
     }
 
     /**
-     * @param array<string, scalar|null> $profile
+     * @param array<array-key, mixed> $profile
      */
     public static function fromProfile(array $profile): self
     {

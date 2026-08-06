@@ -4,28 +4,32 @@ declare(strict_types=1);
 
 namespace Guiziweb\Traces\Aggregator;
 
+use Guiziweb\Traces\Model\Issue;
+use Guiziweb\Traces\Model\Person;
+use Guiziweb\Traces\Model\ReviewedPullRequest;
+
 final readonly class IdentityResolver
 {
     /**
-     * @param array<array{login?: string|null, name?: string|null, avatar_url?: string|null, html_url?: string|null, reviewers?: array<array{login: string, name?: string|null, avatar_url?: string|null, html_url?: string|null}>}> $pullRequests
-     * @param array<array{login?: string|null, name?: string|null, avatar_url?: string|null, html_url?: string|null}> $issues
+     * @param iterable<ReviewedPullRequest> $pullRequests
+     * @param iterable<Issue>               $issues
      *
      * @return array<string, array{name: string, avatar_url: string, html_url: string}>
      */
-    public function collect(array $pullRequests, array $issues): array
+    public function collect(iterable $pullRequests, iterable $issues): array
     {
         $identities = [];
 
         foreach ($pullRequests as $pullRequest) {
-            $this->add($identities, $pullRequest);
+            $this->add($identities, $pullRequest->author);
 
-            foreach ($pullRequest['reviewers'] ?? [] as $reviewer) {
-                $this->add($identities, $reviewer);
+            foreach ($pullRequest->reviews as $review) {
+                $this->add($identities, $review->reviewer);
             }
         }
 
         foreach ($issues as $issue) {
-            $this->add($identities, $issue);
+            $this->add($identities, $issue->author);
         }
 
         return $identities;
@@ -48,17 +52,16 @@ final readonly class IdentityResolver
 
     /**
      * @param array<string, array{name: string, avatar_url: string, html_url: string}> $identities
-     * @param array<string, mixed>                                                     $source
      */
-    private function add(array &$identities, array $source): void
+    private function add(array &$identities, Person $person): void
     {
-        $login = $source['login'] ?? null;
+        $login = $person->login;
 
-        if (!is_string($login) || $login === '' || isset($identities[$login])) {
+        if ($login === null || $login === '' || isset($identities[$login])) {
             return;
         }
 
-        $identities[$login] = self::identity($login, $source);
+        $identities[$login] = self::identity($login, $person->toArray());
     }
 
     /**

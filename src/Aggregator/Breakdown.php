@@ -18,7 +18,7 @@ final class Breakdown
     /** @var array<string, array<string, int>> */
     public array $byRepository = [];
 
-    public function add(string $login, ?string $rawDate, string $category, ?string $repository): void
+    public function add(string $login, ?string $rawDate, string $category, string $repository): void
     {
         if (!isset($this->totals[$login])) {
             $this->totals[$login] = 0;
@@ -29,7 +29,7 @@ final class Breakdown
 
         $this->byCategory[$login][$category] = ($this->byCategory[$login][$category] ?? 0) + 1;
 
-        if ($repository !== null) {
+        if ($repository !== '') {
             $this->byRepository[$login][$repository] = ($this->byRepository[$login][$repository] ?? 0) + 1;
         }
     }

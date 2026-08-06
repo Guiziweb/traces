@@ -37,6 +37,27 @@ final readonly class Review
     }
 
     /**
+     * @param array<array-key, mixed> $stored
+     *
+     * @return array<self>
+     */
+    public static function fromStoredNodes(array $stored): array
+    {
+        $reviews = [];
+
+        foreach ($stored as $node) {
+            if (!is_array($node)) {
+                continue;
+            }
+
+            $submittedAt = $node['submittedAt'] ?? null;
+            $reviews[] = new self(Person::fromProfile($node), is_string($submittedAt) ? $submittedAt : null);
+        }
+
+        return $reviews;
+    }
+
+    /**
      * @return array{login: string|null, name: string|null, avatar_url: string|null, html_url: string|null, submittedAt: string|null}
      */
     public function toArray(): array

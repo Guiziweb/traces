@@ -36,7 +36,7 @@ final class BreakdownTest extends TestCase
     public function testAnItemWithoutARepositoryStillCounts(): void
     {
         $breakdown = new Breakdown();
-        $breakdown->add('gsadee', '2026-01-05T10:00:00Z', 'others', null);
+        $breakdown->add('gsadee', '2026-01-05T10:00:00Z', 'others', '');
 
         self::assertSame(1, $breakdown->totals['gsadee']);
         self::assertSame(['others' => 1], $breakdown->categoriesOf('gsadee'));

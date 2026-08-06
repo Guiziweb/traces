@@ -9,6 +9,8 @@ use Guiziweb\Traces\Aggregator\IdentityResolver;
 use Guiziweb\Traces\Aggregator\RankingBuilder;
 use Guiziweb\Traces\Config\ConfigurationLoader;
 use Guiziweb\Traces\Model\ContributorCollection;
+use Guiziweb\Traces\Model\Issue;
+use Guiziweb\Traces\Model\ReviewedPullRequest;
 use Guiziweb\Traces\Storage\DataFile;
 use Guiziweb\Traces\Storage\JsonStore;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -34,8 +36,11 @@ final class GenerateTopStatsCommand extends AbstractCommand
     #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $pullRequests = $this->store->readEntries(DataFile::PullRequestsAll);
-        $issues = $this->store->readEntries(DataFile::Issues);
+        $pullRequests = array_map(
+            ReviewedPullRequest::fromStored(...),
+            $this->store->readEntries(DataFile::PullRequestsAll),
+        );
+        $issues = array_map(Issue::fromStored(...), $this->store->readEntries(DataFile::Issues));
         $contributors = $this->store->read(DataFile::ContributorsPullRequests);
 
         $identities = $this->identityResolver->collect($pullRequests, $issues);

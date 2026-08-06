@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Guiziweb\Traces\Tests\Unit\Aggregator;
 
 use Guiziweb\Traces\Aggregator\IdentityResolver;
+use Guiziweb\Traces\Model\Issue;
+use Guiziweb\Traces\Model\Person;
+use Guiziweb\Traces\Model\Review;
+use Guiziweb\Traces\Model\ReviewedPullRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -21,14 +25,10 @@ final class IdentityResolverTest extends TestCase
     public function testItCollectsAuthorsReviewersAndIssueReporters(): void
     {
         $identities = $this->resolver->collect(
-            [[
-                'login' => 'gsadee',
-                'name' => 'Grzegorz',
-                'avatar_url' => 'a',
-                'html_url' => 'h',
-                'reviewers' => [['login' => 'pamil', 'name' => 'Paweł', 'avatar_url' => 'p', 'html_url' => 'ph']],
-            ]],
-            [['login' => 'Zales0123', 'name' => 'Mateusz', 'avatar_url' => 'z', 'html_url' => 'zh']],
+            [new ReviewedPullRequest(1, new Person('gsadee', 'Grzegorz', 'a', 'h'), 'Sylius', null, [
+                new Review(new Person('pamil', 'Paweł', 'p', 'ph'), null),
+            ])],
+            [new Issue(1, new Person('Zales0123', 'Mateusz', 'z', 'zh'), 'Sylius', null)],
         );
 
         self::assertSame(['gsadee', 'pamil', 'Zales0123'], array_keys($identities));
@@ -39,8 +39,8 @@ final class IdentityResolverTest extends TestCase
     {
         $identities = $this->resolver->collect(
             [
-                ['login' => 'gsadee', 'name' => 'First', 'avatar_url' => 'a', 'html_url' => 'h'],
-                ['login' => 'gsadee', 'name' => 'Second', 'avatar_url' => 'b', 'html_url' => 'i'],
+                new ReviewedPullRequest(1, new Person('gsadee', 'First', 'a', 'h'), 'Sylius', null, []),
+                new ReviewedPullRequest(2, new Person('gsadee', 'Second', 'b', 'i'), 'Sylius', null, []),
             ],
             [],
         );
@@ -51,7 +51,10 @@ final class IdentityResolverTest extends TestCase
     public function testItSkipsEntriesWithoutAUsableLogin(): void
     {
         $identities = $this->resolver->collect(
-            [['login' => null], ['login' => ''], ['name' => 'no login at all']],
+            [
+                new ReviewedPullRequest(1, new Person(null), 'Sylius', null, []),
+                new ReviewedPullRequest(2, new Person(''), 'Sylius', null, []),
+            ],
             [],
         );
 
@@ -60,7 +63,10 @@ final class IdentityResolverTest extends TestCase
 
     public function testAMissingFieldFallsBackToTheLogin(): void
     {
-        $identities = $this->resolver->collect([['login' => 'ghost']], []);
+        $identities = $this->resolver->collect(
+            [new ReviewedPullRequest(1, new Person('ghost'), 'Sylius', null, [])],
+            [],
+        );
 
         self::assertSame([
             'name' => 'ghost',

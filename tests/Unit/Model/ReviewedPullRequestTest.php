@@ -116,4 +116,31 @@ final class ReviewedPullRequestTest extends TestCase
             ]],
         ], $stored);
     }
+
+    public function testItReadsBackWhatItStored(): void
+    {
+        $stored = ReviewedPullRequest::fromGraphQL([
+            'number' => 42,
+            'createdAt' => '2026-01-05T10:00:00Z',
+            'author' => ['login' => 'gsadee', 'name' => 'Grzegorz', 'avatarUrl' => 'a', 'url' => 'h'],
+            'reviews' => ['nodes' => [['submittedAt' => '2026-01-06T10:00:00Z', 'author' => ['login' => 'pamil']]]],
+        ], 'Sylius')->toArray();
+
+        self::assertSame($stored, ReviewedPullRequest::fromStored($stored)->toArray());
+    }
+
+    public function testAStoredEntryWithUnusableFieldsFallsBackToEmptyValues(): void
+    {
+        $pullRequest = ReviewedPullRequest::fromStored([
+            'number' => 'forty-two',
+            'repository' => 42,
+            'createdAt' => 42,
+            'reviewers' => 'nope',
+        ]);
+
+        self::assertSame(0, $pullRequest->number);
+        self::assertSame('', $pullRequest->repository);
+        self::assertNull($pullRequest->createdAt);
+        self::assertSame([], $pullRequest->reviews);
+    }
 }

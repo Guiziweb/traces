@@ -7,7 +7,7 @@ namespace Guiziweb\Traces\Command;
 use Guiziweb\Traces\Api\RestClient;
 use Guiziweb\Traces\Config\ConfigurationLoader;
 use Guiziweb\Traces\Console\RepositoryProgress;
-use Guiziweb\Traces\Model\AdvisoryMapper;
+use Guiziweb\Traces\Model\Advisory;
 use Guiziweb\Traces\Storage\DataFile;
 use Guiziweb\Traces\Storage\JsonStore;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -26,7 +26,6 @@ final class FetchSecurityAdvisoriesCommand extends AbstractCommand
 
     public function __construct(
         private readonly RestClient $rest,
-        private readonly AdvisoryMapper $advisoryMapper,
         JsonStore $store,
         ConfigurationLoader $configurationLoader,
     ) {
@@ -71,10 +70,10 @@ final class FetchSecurityAdvisoriesCommand extends AbstractCommand
             $nodes = $this->rest->getRepoSecurityAdvisories($this->configuration->organization, $repository);
 
             foreach ($nodes as $node) {
-                $advisory = $this->advisoryMapper->fromNode($node, $repository);
+                $advisory = Advisory::fromNode($node, $repository);
 
                 if ($advisory !== null) {
-                    $advisories[] = $advisory;
+                    $advisories[] = $advisory->toArray();
                 }
             }
 

@@ -74,4 +74,26 @@ final class IssueTest extends TestCase
             'createdAt' => '2026-01-05T10:00:00Z',
         ], $stored);
     }
+
+    public function testItReadsBackWhatItStored(): void
+    {
+        $stored = Issue::fromGraphQL([
+            'number' => 7,
+            'createdAt' => '2026-01-05T10:00:00Z',
+            'author' => ['login' => 'pamil', 'name' => 'Paweł', 'avatarUrl' => 'a', 'url' => 'h'],
+            'repository' => ['name' => 'Sylius'],
+        ])->toArray();
+
+        self::assertSame($stored, Issue::fromStored($stored)->toArray());
+    }
+
+    public function testAStoredEntryWithUnusableFieldsFallsBackToEmptyValues(): void
+    {
+        $issue = Issue::fromStored(['number' => 'seven', 'repository' => 42, 'createdAt' => 42]);
+
+        self::assertSame(0, $issue->number);
+        self::assertSame('', $issue->repository);
+        self::assertNull($issue->createdAt);
+        self::assertNull($issue->author->login);
+    }
 }
