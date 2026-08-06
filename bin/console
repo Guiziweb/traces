@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 use Guiziweb\Traces\ContainerFactory;
 use Symfony\Component\Console\Application;
+use Symfony\Component\Console\CommandLoader\CommandLoaderInterface;
 use Symfony\Component\Dotenv\Dotenv;
 
 require_once __DIR__ . '/../vendor/autoload.php';
@@ -17,8 +18,9 @@ if (file_exists($projectDir . '/.env')) {
 
 $container = ContainerFactory::create($projectDir, $_ENV['GH_TOKEN'] ?? null);
 
+$commandLoader = $container->get('console.command_loader');
+assert($commandLoader instanceof CommandLoaderInterface);
+
 $application = new Application('traces');
-foreach (array_keys($container->findTaggedServiceIds('console.command')) as $id) {
-    $application->addCommand($container->get($id));
-}
+$application->setCommandLoader($commandLoader);
 $application->run();
