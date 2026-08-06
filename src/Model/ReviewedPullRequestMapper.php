@@ -9,9 +9,9 @@ final readonly class ReviewedPullRequestMapper
     /**
      * @param array<string, mixed> $node
      *
-     * @return array{number: int, login: string|null, name: string|null, avatar_url: string|null, html_url: string|null, createdAt: string|null, reviewers: array<array<string, string|null>>}
+     * @return array{number: int, login: string|null, name: string|null, avatar_url: string|null, html_url: string|null, repository: string, createdAt: string|null, reviewers: array<array<string, string|null>>}
      */
-    public function fromNode(array $node): array
+    public function fromNode(array $node, string $repository): array
     {
         $author = $node['author'] ?? null;
 
@@ -21,6 +21,7 @@ final readonly class ReviewedPullRequestMapper
             'name' => $author['name'] ?? null,
             'avatar_url' => $author['avatarUrl'] ?? null,
             'html_url' => $author['url'] ?? null,
+            'repository' => $repository,
             'createdAt' => $node['createdAt'] ?? null,
             'reviewers' => $this->reviewers($node['reviews']['nodes'] ?? []),
         ];

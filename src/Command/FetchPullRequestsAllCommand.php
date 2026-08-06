@@ -104,7 +104,7 @@ class FetchPullRequestsAllCommand extends AbstractCommand
                 $pullRequestsCount += count($page['nodes']);
 
                 foreach ($page['nodes'] as $node) {
-                    $pullRequests[] = $this->reviewedPullRequestMapper->fromNode($node);
+                    $pullRequests[] = $this->reviewedPullRequestMapper->fromNode($node, $repository);
                 }
 
                 $progress->page($repository, $pullRequestsCount, $page['totalCount']);

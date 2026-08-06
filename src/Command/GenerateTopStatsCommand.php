@@ -24,7 +24,7 @@ class GenerateTopStatsCommand extends AbstractCommand
         $contributors = $this->store->read(DataFile::ContributorsPullRequests);
 
         $identities = $this->identityResolver->collect($pullRequests, $issues);
-        $activity = $this->activityAggregator->aggregate($pullRequests, $issues);
+        $activity = $this->activityAggregator->aggregate($pullRequests, $issues, $this->configuration);
 
         $this->store->write(
             DataFile::ContributorsPullRequests,

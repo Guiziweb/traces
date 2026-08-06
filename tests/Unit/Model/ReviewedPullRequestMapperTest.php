@@ -27,13 +27,14 @@ final class ReviewedPullRequestMapperTest extends TestCase
             'createdAt' => '2026-01-05T10:00:00Z',
             'author' => ['login' => 'loic425', 'name' => 'Loïc Frémont', 'avatarUrl' => 'a', 'url' => 'u'],
             'reviews' => ['nodes' => []],
-        ]);
+        ], 'Sylius');
 
         self::assertSame(42, $pullRequest['number']);
         self::assertSame('loic425', $pullRequest['login']);
         self::assertSame('Loïc Frémont', $pullRequest['name']);
         self::assertSame('a', $pullRequest['avatar_url']);
         self::assertSame('u', $pullRequest['html_url']);
+        self::assertSame('Sylius', $pullRequest['repository']);
     }
 
     public function testADeletedAuthorLeavesNullFields(): void
@@ -42,7 +43,7 @@ final class ReviewedPullRequestMapperTest extends TestCase
             'number' => 42,
             'author' => null,
             'reviews' => ['nodes' => []],
-        ]);
+        ], 'Sylius');
 
         self::assertNull($pullRequest['login']);
         self::assertNull($pullRequest['name']);
@@ -58,7 +59,7 @@ final class ReviewedPullRequestMapperTest extends TestCase
                 ['submittedAt' => '2026-01-07T10:00:00Z', 'author' => ['login' => 'pamil']],
                 ['submittedAt' => '2026-01-08T10:00:00Z', 'author' => ['login' => 'Zales0123']],
             ]],
-        ]);
+        ], 'Sylius');
 
         self::assertSame(['pamil', 'Zales0123'], array_column($pullRequest['reviewers'], 'login'));
         self::assertSame('2026-01-06T10:00:00Z', $pullRequest['reviewers'][0]['submittedAt']);
@@ -74,7 +75,7 @@ final class ReviewedPullRequestMapperTest extends TestCase
                 ['submittedAt' => '2026-01-07T10:00:00Z'],
                 ['submittedAt' => '2026-01-08T10:00:00Z', 'author' => ['login' => 'pamil']],
             ]],
-        ]);
+        ], 'Sylius');
 
         self::assertCount(1, $pullRequest['reviewers']);
     }
