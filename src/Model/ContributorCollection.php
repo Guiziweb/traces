@@ -24,7 +24,7 @@ final class ContributorCollection implements Countable, IteratorAggregate
     }
 
     /**
-     * @param array<string, mixed> $stored
+     * @param array<array-key, mixed> $stored
      */
     public static function fromArray(array $stored): self
     {
@@ -79,11 +79,13 @@ final class ContributorCollection implements Countable, IteratorAggregate
         $this->contributors = array_filter($this->contributors, $predicate);
     }
 
+    #[\Override]
     public function count(): int
     {
         return count($this->contributors);
     }
 
+    #[\Override]
     public function getIterator(): Traversable
     {
         return new ArrayIterator($this->contributors);

@@ -23,7 +23,7 @@ final readonly class JsonStore
     }
 
     /**
-     * @return array<mixed>
+     * @return array<array-key, mixed>
      */
     public function read(DataFile $file): array
     {
@@ -42,6 +42,48 @@ final readonly class JsonStore
         }
 
         return $decoded;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function readEntries(DataFile $file, ?string $key = null): array
+    {
+        $decoded = $this->read($file);
+        $entries = $key === null ? $decoded : $decoded[$key] ?? null;
+
+        if (!is_array($entries)) {
+            throw new RuntimeException(sprintf(
+                '%s does not hold a list of entries%s. Please execute `php bin/console %s` again.',
+                $file->value,
+                $key === null ? '' : sprintf(' under "%s"', $key),
+                $file->producedBy(),
+            ));
+        }
+
+        $list = [];
+        foreach ($entries as $entry) {
+            if (is_array($entry)) {
+                $list[] = self::keyedByName($entry);
+            }
+        }
+
+        return $list;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function readNames(DataFile $file): array
+    {
+        $names = [];
+        foreach ($this->read($file) as $name) {
+            if (is_string($name)) {
+                $names[] = $name;
+            }
+        }
+
+        return $names;
     }
 
     /**
@@ -70,5 +112,20 @@ final readonly class JsonStore
     private function path(DataFile $file): string
     {
         return $this->directory . '/' . $file->value;
+    }
+
+    /**
+     * @param array<array-key, mixed> $entry
+     *
+     * @return array<string, mixed>
+     */
+    private static function keyedByName(array $entry): array
+    {
+        $named = [];
+        foreach ($entry as $name => $value) {
+            $named[(string) $name] = $value;
+        }
+
+        return $named;
     }
 }

@@ -19,7 +19,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     name: 'traces:generate:newcontributors',
     description: 'Generate New Contributors from Merged PRs and list of contributors',
 )]
-class GenerateNewContributorsCommand extends AbstractCommand
+final class GenerateNewContributorsCommand extends AbstractCommand
 {
     public function __construct(
         private readonly MergedPullRequestMapper $mapper,
@@ -30,6 +30,7 @@ class GenerateNewContributorsCommand extends AbstractCommand
         parent::__construct($store, $configurationLoader);
     }
 
+    #[\Override]
     protected function configure(): void
     {
         parent::configure();
@@ -38,12 +39,13 @@ class GenerateNewContributorsCommand extends AbstractCommand
         ;
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $contributors = ContributorCollection::fromArray($this->store->read(DataFile::Contributors));
 
         $pullRequests = [];
-        foreach ($this->store->read(DataFile::PullRequests)['pullRequests'] as $node) {
+        foreach ($this->store->readEntries(DataFile::PullRequests, 'pullRequests') as $node) {
             $pullRequest = $this->mapper->fromStored($node);
 
             if ($pullRequest !== null) {

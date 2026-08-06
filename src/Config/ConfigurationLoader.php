@@ -11,13 +11,15 @@ final readonly class ConfigurationLoader
 {
     public function load(string $file): Configuration
     {
-        if (!is_readable($file)) {
+        $contents = is_readable($file) ? file_get_contents($file) : false;
+
+        if ($contents === false) {
             throw new RuntimeException(sprintf('File "%s" doesn\'t exist or is not readable', $file));
         }
 
-        $config = Yaml::parse(file_get_contents($file) ?: '')['config'] ?? [];
+        $config = Yaml::parse($contents)['config'] ?? [];
 
-        if (empty($config['organization'])) {
+        if (!is_array($config) || !is_string($config['organization'] ?? null) || $config['organization'] === '') {
             throw new RuntimeException(sprintf('Key "config.organization" is missing from "%s".', $file));
         }
 

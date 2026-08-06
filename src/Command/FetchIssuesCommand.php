@@ -20,7 +20,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     name: 'traces:fetch:issues',
     description: 'Fetch issues (excluding pull requests) from Github',
 )]
-class FetchIssuesCommand extends AbstractCommand
+final class FetchIssuesCommand extends AbstractCommand
 {
     /** @var array<string> */
     private array $orgRepositories = [];
@@ -33,6 +33,7 @@ class FetchIssuesCommand extends AbstractCommand
         parent::__construct($store, $configurationLoader);
     }
 
+    #[\Override]
     protected function configure(): void
     {
         parent::configure();
@@ -40,13 +41,14 @@ class FetchIssuesCommand extends AbstractCommand
             ->addOption('repository', 'r', InputOption::VALUE_OPTIONAL, 'GitHub repository');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $repository = $input->getOption('repository');
         if (!empty($repository)) {
             $this->orgRepositories = [$repository];
         } else {
-            $this->orgRepositories = $this->store->read(DataFile::Repositories);
+            $this->orgRepositories = $this->store->readNames(DataFile::Repositories);
         }
 
         $this->io->text(sprintf('%d repositories to scan.', count($this->orgRepositories)));

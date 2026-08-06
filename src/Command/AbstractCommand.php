@@ -28,11 +28,13 @@ abstract class AbstractCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml');
     }
 
+    #[\Override]
     protected function initialize(InputInterface $input, OutputInterface $output): void
     {
         $this->io = new SymfonyStyle($input, $output);

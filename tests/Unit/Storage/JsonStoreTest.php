@@ -57,6 +57,51 @@ final class JsonStoreTest extends TestCase
         $this->store->read(DataFile::Issues);
     }
 
+    public function testItReadsAListOfEntries(): void
+    {
+        $this->store->write(DataFile::Issues, [['number' => 1], ['number' => 2]]);
+
+        self::assertSame([['number' => 1], ['number' => 2]], $this->store->readEntries(DataFile::Issues));
+    }
+
+    public function testItReadsEntriesNestedUnderAKey(): void
+    {
+        $this->store->write(DataFile::PullRequests, ['pullRequests' => [['number' => 1]]]);
+
+        self::assertSame([['number' => 1]], $this->store->readEntries(DataFile::PullRequests, 'pullRequests'));
+    }
+
+    public function testItSkipsEntriesThatAreNotObjects(): void
+    {
+        $this->store->write(DataFile::Issues, [['number' => 1], 'oops', null]);
+
+        self::assertSame([['number' => 1]], $this->store->readEntries(DataFile::Issues));
+    }
+
+    public function testItReportsAFileWhoseEntriesAreNotAList(): void
+    {
+        $this->store->write(DataFile::Issues, ['entries' => 'oops']);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('gh_issues.json does not hold a list of entries under "entries". Please execute `php bin/console traces:fetch:issues` again.');
+
+        $this->store->readEntries(DataFile::Issues, 'entries');
+    }
+
+    public function testItReportsAFileThatIsNotAListAtAll(): void
+    {
+        file_put_contents($this->directory . '/' . DataFile::Issues->value, '{"a":1}');
+
+        self::assertSame([], $this->store->readEntries(DataFile::Issues));
+    }
+
+    public function testItReadsAListOfNamesAndSkipsTheRest(): void
+    {
+        $this->store->write(DataFile::Repositories, ['Sylius', 42, ['nested'], 'RefundPlugin']);
+
+        self::assertSame(['Sylius', 'RefundPlugin'], $this->store->readNames(DataFile::Repositories));
+    }
+
     public function testRemovingAnAbsentFileIsANoop(): void
     {
         $this->store->remove(DataFile::Issues);

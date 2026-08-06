@@ -18,7 +18,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     name: 'traces:fetch:pullrequests:merged',
     description: 'Fetch merged pullrequests from Github',
 )]
-class FetchPullRequestsMergedCommand extends AbstractCommand
+final class FetchPullRequestsMergedCommand extends AbstractCommand
 {
     /** @var array<string> */
     private array $orgRepositories = [];
@@ -31,9 +31,10 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
         parent::__construct($store, $configurationLoader);
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->orgRepositories = $this->store->read(DataFile::Repositories);
+        $this->orgRepositories = $this->store->readNames(DataFile::Repositories);
 
         $this->io->text(sprintf('%d repositories to scan.', count($this->orgRepositories)));
         $this->fetchOrgPullRequests();

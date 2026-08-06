@@ -12,9 +12,9 @@ use Symfony\Component\Clock\ClockInterface;
 
 class GraphQLClient
 {
-    private const MAX_ATTEMPTS = 5;
+    private const int MAX_ATTEMPTS = 5;
 
-    private const RETRY_DELAY = 2;
+    private const int RETRY_DELAY = 2;
 
     public function __construct(
         private readonly Client $client,
@@ -34,25 +34,38 @@ class GraphQLClient
 
         for ($attempt = 1; ; ++$attempt) {
             try {
-                $response = $api->execute($query, $variables);
+                return self::checked($api->execute($query, $variables));
             } catch (ApiLimitExceedException $exception) {
                 if ($attempt >= self::MAX_ATTEMPTS) {
                     throw $exception;
                 }
 
                 $this->clock->sleep(self::RETRY_DELAY * $attempt);
-
-                continue;
             }
-
-            if (isset($response['errors'])) {
-                throw new RuntimeException(sprintf(
-                    'GraphQL query failed: %s',
-                    implode(', ', array_column($response['errors'], 'message')),
-                ));
-            }
-
-            return $response;
         }
+    }
+
+    /**
+     * @param array<array-key, mixed> $response
+     *
+     * @return array<string, mixed>
+     */
+    private static function checked(array $response): array
+    {
+        $errors = $response['errors'] ?? null;
+
+        if (is_array($errors)) {
+            throw new RuntimeException(sprintf(
+                'GraphQL query failed: %s',
+                implode(', ', array_column($errors, 'message')),
+            ));
+        }
+
+        $checked = [];
+        foreach ($response as $key => $value) {
+            $checked[(string) $key] = $value;
+        }
+
+        return $checked;
     }
 }

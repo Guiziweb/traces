@@ -70,7 +70,7 @@ final class Contributor
     }
 
     /**
-     * @param array<string, mixed> $stored
+     * @param array<array-key, mixed> $stored
      */
     public static function fromArray(array $stored): self
     {

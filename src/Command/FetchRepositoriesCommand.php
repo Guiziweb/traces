@@ -18,7 +18,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     name: 'traces:fetch:repositories',
     description: 'Fetch repositories from Github',
 )]
-class FetchRepositoriesCommand extends AbstractCommand
+final class FetchRepositoriesCommand extends AbstractCommand
 {
     public function __construct(
         private readonly GraphQLPaginator $paginator,
@@ -28,6 +28,7 @@ class FetchRepositoriesCommand extends AbstractCommand
         parent::__construct($store, $configurationLoader);
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $repositories = $this->fetchOrgRepositories();

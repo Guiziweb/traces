@@ -62,6 +62,31 @@ class GraphQLPaginator
             }
         }
 
-        return $node;
+        $pageInfo = is_array($node['pageInfo']) ? $node['pageInfo'] : [];
+        $nodes = is_array($node['nodes']) ? $node['nodes'] : [];
+
+        return [
+            'nodes' => array_values(array_map(self::fields(...), array_filter($nodes, is_array(...)))),
+            'totalCount' => is_int($node['totalCount']) ? $node['totalCount'] : 0,
+            'pageInfo' => [
+                'endCursor' => is_string($pageInfo['endCursor'] ?? null) ? $pageInfo['endCursor'] : null,
+                'hasNextPage' => ($pageInfo['hasNextPage'] ?? false) === true,
+            ],
+        ];
+    }
+
+    /**
+     * @param array<array-key, mixed> $node
+     *
+     * @return array<string, mixed>
+     */
+    private static function fields(array $node): array
+    {
+        $fields = [];
+        foreach ($node as $name => $value) {
+            $fields[(string) $name] = $value;
+        }
+
+        return $fields;
     }
 }

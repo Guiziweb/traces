@@ -21,7 +21,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     name: 'traces:fetch:contributors',
     description: 'Fetch contributors from Github',
 )]
-class FetchContributorsCommand extends AbstractCommand
+final class FetchContributorsCommand extends AbstractCommand
 {
     public function __construct(
         private readonly RestClient $rest,
@@ -33,6 +33,7 @@ class FetchContributorsCommand extends AbstractCommand
         parent::__construct($store, $configurationLoader);
     }
 
+    #[\Override]
     protected function configure(): void
     {
         parent::configure();
@@ -41,10 +42,11 @@ class FetchContributorsCommand extends AbstractCommand
         ;
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $repository = $input->getOption('repository');
-        $repositories = empty($repository) ? $this->store->read(DataFile::Repositories) : [$repository];
+        $repositories = empty($repository) ? $this->store->readNames(DataFile::Repositories) : [$repository];
 
         $contributors = $this->fetchContributors($repositories);
         $this->store->write(DataFile::Contributors, $contributors->toArray());

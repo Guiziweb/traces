@@ -19,7 +19,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     name: 'traces:generate:topstats',
     description: 'Generate reviewers/issues/pull-requests leaderboards and enrich contributors_prs.json',
 )]
-class GenerateTopStatsCommand extends AbstractCommand
+final class GenerateTopStatsCommand extends AbstractCommand
 {
     public function __construct(
         private readonly ActivityAggregator $activityAggregator,
@@ -31,10 +31,11 @@ class GenerateTopStatsCommand extends AbstractCommand
         parent::__construct($store, $configurationLoader);
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $pullRequests = $this->store->read(DataFile::PullRequestsAll);
-        $issues = $this->store->read(DataFile::Issues);
+        $pullRequests = $this->store->readEntries(DataFile::PullRequestsAll);
+        $issues = $this->store->readEntries(DataFile::Issues);
         $contributors = $this->store->read(DataFile::ContributorsPullRequests);
 
         $identities = $this->identityResolver->collect($pullRequests, $issues);

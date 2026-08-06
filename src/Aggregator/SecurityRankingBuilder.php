@@ -43,10 +43,8 @@ final readonly class SecurityRankingBuilder
 
                 YearlyCounter::bumpFromDate($counts[$login]['count'], $counts[$login]['countByYear'], $publishedAt);
 
-                foreach (['research', 'remediation'] as $family) {
-                    if ($families[$family]) {
-                        YearlyCounter::bumpFromDate($counts[$login][$family], $counts[$login][$family . 'ByYear'], $publishedAt);
-                    }
+                foreach (array_keys(array_filter($families)) as $family) {
+                    YearlyCounter::bumpFromDate($counts[$login][$family], $counts[$login][$family . 'ByYear'], $publishedAt);
                 }
             }
         }
@@ -77,8 +75,10 @@ final readonly class SecurityRankingBuilder
             }
 
             $login = $credit['login'];
-            $perLogin[$login]['research'] = ($perLogin[$login]['research'] ?? false) || $isResearch;
-            $perLogin[$login]['remediation'] = ($perLogin[$login]['remediation'] ?? false) || $isRemediation;
+            $perLogin[$login] = [
+                'research' => ($perLogin[$login]['research'] ?? false) || $isResearch,
+                'remediation' => ($perLogin[$login]['remediation'] ?? false) || $isRemediation,
+            ];
 
             $identities[$login] ??= [
                 'avatar_url' => $credit['avatar_url'] ?? '',

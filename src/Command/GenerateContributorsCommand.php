@@ -18,7 +18,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     name: 'traces:generate:contributors',
     description: 'Generate contributors statistics from merged PRs',
 )]
-class GenerateContributorsCommand extends AbstractCommand
+final class GenerateContributorsCommand extends AbstractCommand
 {
     public function __construct(
         private readonly MergedPullRequestMapper $mapper,
@@ -29,9 +29,10 @@ class GenerateContributorsCommand extends AbstractCommand
         parent::__construct($store, $configurationLoader);
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $stored = $this->store->read(DataFile::PullRequests)['pullRequests'];
+        $stored = $this->store->readEntries(DataFile::PullRequests, 'pullRequests');
         $discarded = 0;
         $pullRequests = [];
 

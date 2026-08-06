@@ -16,7 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     name: 'traces:generate:topsecurity',
     description: 'Generate the security contributors leaderboard from fetched advisory credits',
 )]
-class GenerateTopSecurityCommand extends AbstractCommand
+final class GenerateTopSecurityCommand extends AbstractCommand
 {
     public function __construct(
         private readonly SecurityRankingBuilder $securityRankingBuilder,
@@ -26,9 +26,10 @@ class GenerateTopSecurityCommand extends AbstractCommand
         parent::__construct($store, $configurationLoader);
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $advisories = $this->store->read(DataFile::SecurityAdvisories);
+        $advisories = $this->store->readEntries(DataFile::SecurityAdvisories);
         $contributors = $this->store->exists(DataFile::ContributorsPullRequests)
             ? $this->store->read(DataFile::ContributorsPullRequests)
             : [];

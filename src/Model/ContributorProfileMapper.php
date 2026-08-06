@@ -9,7 +9,7 @@ use Guiziweb\Traces\Config\Configuration;
 final readonly class ContributorProfileMapper
 {
     /**
-     * @param array<string, mixed> $user
+     * @param array<array-key, mixed> $user
      *
      * @return array<string, scalar|null>
      */
