@@ -1,6 +1,9 @@
-.PHONY: qa cs cs-fix stan test clean generate
+.PHONY: qa cs cs-fix stan test hooks clean generate
 
 qa: cs stan test
+
+hooks:
+	git config core.hooksPath .githooks
 
 cs:
 	vendor/bin/ecs check
