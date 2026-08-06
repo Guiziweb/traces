@@ -48,7 +48,7 @@ class FetchContributorsCommand extends AbstractCommand
         $contributors = $this->fetchContributors($repositories);
         $this->store->write(DataFile::Contributors, $contributors);
 
-        return $this->done(sprintf('%d contributors fetched', count($contributors)));
+        return $this->done(sprintf('%d contributors fetched', $this->countContributors($contributors)));
     }
 
     /**

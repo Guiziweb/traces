@@ -62,6 +62,6 @@ class GenerateContributorsCommand extends AbstractCommand
 
         $this->store->write(DataFile::ContributorsPullRequests, $contributors);
 
-        return $this->done(sprintf('%d contributors generated', count($contributors) - 1));
+        return $this->done(sprintf('%d contributors generated', $this->countContributors($contributors)));
     }
 }

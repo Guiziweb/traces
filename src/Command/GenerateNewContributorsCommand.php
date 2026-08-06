@@ -59,6 +59,6 @@ class GenerateNewContributorsCommand extends AbstractCommand
 
         $this->store->write(DataFile::NewContributors, $newcomers);
 
-        return $this->done(sprintf('%d newcomers picked among %d contributors', count($newcomers), count($contributors)));
+        return $this->done(sprintf('%d newcomers picked among %d contributors', count($newcomers), $this->countContributors($contributors)));
     }
 }

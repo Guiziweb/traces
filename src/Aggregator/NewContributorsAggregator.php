@@ -29,10 +29,10 @@ final readonly class NewContributorsAggregator
             if (!isset($newcomers[$login])) {
                 $newcomers[$login] = [
                     'login' => $login,
-                    'name' => $contributors[$login]['name'],
-                    'avatar_url' => $contributors[$login]['avatar_url'],
-                    'html_url' => $contributors[$login]['html_url'],
-                    'contributions' => $contributors[$login]['contributions'],
+                    'name' => $contributors[$login]['name'] ?? null,
+                    'avatar_url' => $contributors[$login]['avatar_url'] ?? null,
+                    'html_url' => $contributors[$login]['html_url'] ?? null,
+                    'contributions' => $contributors[$login]['contributions'] ?? 0,
                     'firstContributionAt' => $pullRequest->mergedAt,
                 ];
 

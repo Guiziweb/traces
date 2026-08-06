@@ -40,6 +40,14 @@ abstract class AbstractCommand extends Command
         $this->startedAt = time();
     }
 
+    /**
+     * @param array<mixed> $contributors
+     */
+    protected function countContributors(array $contributors): int
+    {
+        return count(array_filter($contributors, is_array(...)));
+    }
+
     protected function done(string $message): int
     {
         $this->io->success(sprintf('%s in %ds.', $message, time() - $this->startedAt));
