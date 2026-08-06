@@ -17,10 +17,11 @@ config:
 
     keepedRepositories: []
 
-    # Read-only splits of the Sylius/Sylius monorepo: their commits are replayed
-    # from it, so they are skipped when counting commits. Their own pull requests
-    # (some date back to 2013) are still collected.
+    # Read-only splits: their commits are replayed from the monorepo they come from,
+    # so they are skipped when counting commits. Their own pull requests — some date
+    # back to 2013 — are still collected.
     mirroredRepositories:
+        # Split from Sylius/Sylius
         - 'Addressing'
         - 'Attribute'
         - 'Channel'
@@ -63,6 +64,16 @@ config:
         - 'Taxonomy'
         - 'User'
 
+        # Split from Sylius/Stack
+        - 'AdminUi'
+        - 'BootstrapAdminUi'
+        - 'Grid'
+        - 'Mailer'
+        - 'Resource'
+        - 'TwigExtra'
+        - 'TwigHooks'
+        - 'UiTranslations'
+
     # Machine accounts seen opening pull requests on the organization.
     # SyliusBot is the second "contributor" of the main repository if left in.
     exclusions:
@@ -74,29 +85,101 @@ config:
         - github-actions
         - github-actions[bot]
 
-    # Anything unlisted falls into `others`.
+    # Every active repository of the organization. Anything unlisted falls into `others`.
     repositoryCategories:
         core:
+            # Mirrors kept here so their historical pull requests land in `core`
+            - 'Inventory'
+            - 'Locale'
+            - 'Order'
+            - 'Payment'
+            - 'Product'
+            - 'Promotion'
+            - 'Review'
+            - 'Shipping'
+            - 'SyliusAddressingBundle'
+            - 'SyliusCoreBundle'
+            - 'SyliusInventoryBundle'
+            - 'SyliusMoneyBundle'
+            - 'SyliusPaymentBundle'
+            - 'SyliusProductBundle'
+            - 'SyliusPromotionBundle'
+            - 'SyliusShippingBundle'
+            - 'SyliusTaxationBundle'
+            - 'SyliusTaxonomyBundle'
+            - 'Taxation'
+            - 'Taxonomy'
+            - 'User'
+            - 'Calendar'
+            - 'Registry'
+            - 'Stack'
             - 'Sylius'
-            - 'SyliusResourceBundle'
+            - 'SyliusFixturesBundle'
             - 'SyliusGridBundle'
-            - 'SyliusThemeBundle'
             - 'SyliusMailerBundle'
-
-        documentation:
-            - 'Sylius-Docs'
-            - 'Sylius.com'
+            - 'SyliusResourceBundle'
+            - 'SyliusThemeBundle'
 
         plugins:
-            - 'PayPalPlugin'
-            - 'InvoicingPlugin'
-            - 'RefundPlugin'
-            - 'AdminOrderCreationPlugin'
-            - 'CustomerReorderPlugin'
+            - 'AdyenPlugin'
             - 'CmsPlugin'
+            - 'GmvBundle'
+            - 'ImportExportBundle'
+            - 'InvoicingPlugin'
+            - 'LegacyShopBridgePlugin'
+            - 'MailerLitePlugin'
+            - 'MolliePlugin'
+            - 'PayPalPlugin'
+            - 'PayumStripe'
+            - 'PayumStripeBundle'
+            - 'PayumStripePlugin'
+            - 'PdfGenerationBundle'
+            - 'PriceHistoryPlugin'
+            - 'ProductBundlePlugin'
+            - 'RefundPlugin'
+            - 'StoreAssemblerBundle'
+            - 'StripePlugin'
+            - 'UcpPlugin'
+            - 'WishlistPlugin'
+
+        applications:
+            - 'Bookiary'
+            - 'Customizations'
+            - 'DemoCreator'
+            - 'FrontWing'
+            - 'StorePreset'
+            - 'StoreWizard'
+            - 'Sylius-Standard'
+            - 'SyliusDemo'
+            - 'SyliusNuxtPlayground'
+            - 'SyliusSalesDemo'
+            - 'SyliusVueStorefrontThemeBoilerplate'
+            - 'TestApplication'
+            - 'ThemeSkeleton'
 
         tools:
             - '.github'
-            - 'SyliusLabs-CodingStandard'
+            - 'BuildDashboard'
             - 'PluginSkeleton'
-            - 'Sylius-Standard'
+            - 'PluginTemplate'
+            - 'SyliusRecipes'
+            - 'SyliusRector'
+            - 'Telemetry'
+            - 'docker-images'
+            - 'hubkit'
+
+        ai:
+            - 'AdminMcpServerPlugin'
+            - 'McpServerPlugin'
+            - 'SyliusAIContexts'
+            - 'sylius-ai-dev-skills'
+            - 'sylius-ai-dev-tools'
+            - 'sylius-mate-extension'
+
+        documentation:
+            - 'B2BKitDocs'
+            - 'MarketplaceSuiteDocs'
+            - 'PlusInformationCenter'
+            - 'SyliusPracticalMasteryCourse'
+            - 'SyliusPracticalMasteryCourse2'
+            - 'SyliusPracticalMasteryCoursePlugin'
