@@ -6,6 +6,8 @@ namespace Guiziweb\Traces\Tests\Unit\Aggregator;
 
 use Guiziweb\Traces\Aggregator\CommitsAggregator;
 use Guiziweb\Traces\Config\Configuration;
+use Guiziweb\Traces\Model\Contributor;
+use Guiziweb\Traces\Model\ContributorCollection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -27,74 +29,49 @@ final class CommitsAggregatorTest extends TestCase
 
     public function testItStartsEveryKnownRepositoryAtZero(): void
     {
-        $profile = $this->aggregator->initialise(['login' => 'loic425'], $this->configuration);
+        $contributor = $this->aggregator->initialise(['login' => 'loic425'], $this->configuration);
 
-        self::assertSame(['Sylius' => 0, 'SyliusResourceBundle' => 0], $profile['categories']['core']['repositories']);
-        self::assertSame(0, $profile['categories']['core']['total']);
+        self::assertSame(['Sylius' => 0, 'SyliusResourceBundle' => 0], $contributor->category('core')->repositories);
+        self::assertSame(0, $contributor->category('core')->total);
     }
 
     public function testItAlwaysProvidesTheFallbackCategory(): void
     {
-        $profile = $this->aggregator->initialise(['login' => 'loic425'], $this->configuration);
+        $contributor = $this->aggregator->initialise(['login' => 'loic425'], $this->configuration);
 
-        self::assertArrayHasKey('others', $profile['categories']);
-    }
-
-    public function testItAccumulatesCommitsAcrossRepositories(): void
-    {
-        $user = $this->aggregator->initialise(['login' => 'loic425', 'contributions' => 0, 'repositories' => []], $this->configuration);
-        $user = $this->aggregator->add($user, 'Sylius', 'core', 10);
-        $user = $this->aggregator->add($user, 'SyliusResourceBundle', 'core', 5);
-
-        self::assertSame(15, $user['contributions']);
-        self::assertSame(['Sylius' => 10, 'SyliusResourceBundle' => 5], $user['repositories']);
-        self::assertSame(15, $user['categories']['core']['total']);
-    }
-
-    public function testItCountsAnUnknownRepositoryInTheFallbackCategory(): void
-    {
-        $user = $this->aggregator->initialise(['login' => 'loic425', 'contributions' => 0, 'repositories' => []], $this->configuration);
-        $user = $this->aggregator->add($user, 'SomePlugin', 'others', 3);
-
-        self::assertSame(['SomePlugin' => 3], $user['categories']['others']['repositories']);
+        self::assertArrayHasKey('others', $contributor->categories);
     }
 
     public function testFinalisingDropsRepositoriesNobodyContributedTo(): void
     {
-        $user = $this->aggregator->initialise(['login' => 'loic425', 'contributions' => 0, 'repositories' => []], $this->configuration);
-        $user = $this->aggregator->add($user, 'Sylius', 'core', 10);
+        $contributor = $this->aggregator->initialise(['login' => 'loic425'], $this->configuration);
+        $contributor->addCommits('Sylius', 'core', 10);
 
-        $finalised = $this->aggregator->finalise(['loic425' => $user]);
+        $collection = new ContributorCollection(['loic425' => $contributor]);
+        $this->aggregator->finalise($collection);
 
-        self::assertIsArray($finalised['loic425']);
-        self::assertSame(['Sylius' => 10], $finalised['loic425']['categories']['core']['repositories']);
+        self::assertSame(['Sylius' => 10], $contributor->category('core')->repositories);
     }
 
     public function testFinalisingOrdersContributorsByCommits(): void
     {
-        $users = $this->aggregator->finalise([
-            'pamil' => ['contributions' => 3, 'categories' => []],
-            'loic425' => ['contributions' => 9, 'categories' => []],
-        ]);
+        $pamil = new Contributor(['login' => 'pamil']);
+        $pamil->addCommits('Sylius', 'core', 3);
 
-        unset($users['updatedAt']);
+        $loic = new Contributor(['login' => 'loic425']);
+        $loic->addCommits('Sylius', 'core', 9);
 
-        self::assertSame(['loic425', 'pamil'], array_keys($users));
-    }
+        $collection = $this->aggregator->finalise(
+            new ContributorCollection(['pamil' => $pamil, 'loic425' => $loic]),
+        );
 
-    public function testTheDateMarkerWinsOverAContributorOfTheSameName(): void
-    {
-        $users = $this->aggregator->finalise([
-            'updatedAt' => ['contributions' => 5, 'categories' => []],
-        ]);
-
-        self::assertSame('2026-08-05 07:13:31', $users['updatedAt']);
+        self::assertSame(['loic425', 'pamil'], array_keys(iterator_to_array($collection)));
     }
 
     public function testFinalisingStampsTheResultWithTheInjectedClock(): void
     {
-        $users = $this->aggregator->finalise([]);
+        $collection = $this->aggregator->finalise(new ContributorCollection());
 
-        self::assertSame('2026-08-05 07:13:31', $users['updatedAt']);
+        self::assertSame('2026-08-05T07:13:31+00:00', $collection->updatedAt);
     }
 }

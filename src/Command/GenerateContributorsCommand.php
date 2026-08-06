@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Guiziweb\Traces\Command;
 
-use DateTimeImmutable;
 use Guiziweb\Traces\Aggregator\ContributorAggregator;
 use Guiziweb\Traces\Config\ConfigurationLoader;
+use Guiziweb\Traces\Model\ContributorCollection;
 use Guiziweb\Traces\Model\MergedPullRequestMapper;
 use Guiziweb\Traces\Storage\DataFile;
 use Guiziweb\Traces\Storage\JsonStore;
@@ -54,14 +54,13 @@ class GenerateContributorsCommand extends AbstractCommand
         ));
 
         $contributors = $this->aggregator->aggregate(
-            $this->store->read(DataFile::Contributors),
+            ContributorCollection::fromArray($this->store->read(DataFile::Contributors)),
             $pullRequests,
             $this->configuration,
         );
-        $contributors['updatedAt'] = (new DateTimeImmutable())->format(\DATE_ATOM);
 
-        $this->store->write(DataFile::ContributorsPullRequests, $contributors);
+        $this->store->write(DataFile::ContributorsPullRequests, $contributors->toArray());
 
-        return $this->done(sprintf('%d contributors generated', $this->countContributors($contributors)));
+        return $this->done(sprintf('%d contributors generated', count($contributors)));
     }
 }

@@ -19,12 +19,14 @@ final class ContributorProfileMapperTest extends TestCase
         $this->mapper = new ContributorProfileMapper();
     }
 
-    public function testItStartsCountersAtZero(): void
+    public function testItDropsTheNestedPayloadGithubReturns(): void
     {
-        $profile = $this->mapper->fromUser(['login' => 'loic425'], new Configuration('Sylius'));
+        $profile = $this->mapper->fromUser(
+            ['login' => 'loic425', 'plan' => ['name' => 'free']],
+            new Configuration('Sylius'),
+        );
 
-        self::assertSame(0, $profile['contributions']);
-        self::assertSame([], $profile['repositories']);
+        self::assertSame(['login' => 'loic425'], $profile);
     }
 
     public function testItKeepsOnlyWhitelistedFields(): void

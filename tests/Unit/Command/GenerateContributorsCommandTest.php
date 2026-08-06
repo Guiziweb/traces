@@ -9,6 +9,7 @@ use Guiziweb\Traces\Command\GenerateContributorsCommand;
 use Guiziweb\Traces\Model\MergedPullRequestMapper;
 use Guiziweb\Traces\Storage\DataFile;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(GenerateContributorsCommand::class)]
 final class GenerateContributorsCommandTest extends CommandTestCase
@@ -78,7 +79,7 @@ final class GenerateContributorsCommandTest extends CommandTestCase
     {
         return new GenerateContributorsCommand(
             new MergedPullRequestMapper(),
-            new ContributorAggregator(),
+            new ContributorAggregator(new MockClock('2026-08-05 07:13:31')),
             $this->store,
             $this->loader(),
         );

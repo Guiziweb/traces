@@ -11,7 +11,7 @@ final readonly class ContributorProfileMapper
     /**
      * @param array<string, mixed> $user
      *
-     * @return array<string, mixed>
+     * @return array<string, scalar|null>
      */
     public function fromUser(array $user, Configuration $configuration): array
     {
@@ -21,13 +21,17 @@ final readonly class ContributorProfileMapper
             $user = array_intersect_key($user, $configuration->fieldsWhitelist);
         }
 
-        if ($configuration->keepExcludedUsers) {
-            $user['excluded'] = in_array($login, $configuration->exclusions, true);
+        $profile = [];
+        foreach ($user as $key => $value) {
+            if (is_scalar($value) || $value === null) {
+                $profile[(string) $key] = $value;
+            }
         }
 
-        $user['contributions'] = 0;
-        $user['repositories'] = [];
+        if ($configuration->keepExcludedUsers) {
+            $profile['excluded'] = in_array($login, $configuration->exclusions, true);
+        }
 
-        return $user;
+        return $profile;
     }
 }

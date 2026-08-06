@@ -8,6 +8,7 @@ use Guiziweb\Traces\Aggregator\ActivityAggregator;
 use Guiziweb\Traces\Aggregator\IdentityResolver;
 use Guiziweb\Traces\Aggregator\RankingBuilder;
 use Guiziweb\Traces\Config\ConfigurationLoader;
+use Guiziweb\Traces\Model\ContributorCollection;
 use Guiziweb\Traces\Storage\DataFile;
 use Guiziweb\Traces\Storage\JsonStore;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -39,10 +40,9 @@ class GenerateTopStatsCommand extends AbstractCommand
         $identities = $this->identityResolver->collect($pullRequests, $issues);
         $activity = $this->activityAggregator->aggregate($pullRequests, $issues, $this->configuration);
 
-        $this->store->write(
-            DataFile::ContributorsPullRequests,
-            $this->activityAggregator->enrich($contributors, $activity),
-        );
+        $enriched = $this->activityAggregator->enrich(ContributorCollection::fromArray($contributors), $activity);
+
+        $this->store->write(DataFile::ContributorsPullRequests, $enriched->toArray());
 
         foreach ([
             [DataFile::TopReviewers, 'reviews'],

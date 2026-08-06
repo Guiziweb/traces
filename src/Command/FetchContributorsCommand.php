@@ -7,6 +7,7 @@ namespace Guiziweb\Traces\Command;
 use Guiziweb\Traces\Aggregator\CommitsAggregator;
 use Guiziweb\Traces\Api\RestClient;
 use Guiziweb\Traces\Config\ConfigurationLoader;
+use Guiziweb\Traces\Model\ContributorCollection;
 use Guiziweb\Traces\Model\ContributorProfileMapper;
 use Guiziweb\Traces\Storage\DataFile;
 use Guiziweb\Traces\Storage\JsonStore;
@@ -46,21 +47,19 @@ class FetchContributorsCommand extends AbstractCommand
         $repositories = empty($repository) ? $this->store->read(DataFile::Repositories) : [$repository];
 
         $contributors = $this->fetchContributors($repositories);
-        $this->store->write(DataFile::Contributors, $contributors);
+        $this->store->write(DataFile::Contributors, $contributors->toArray());
 
-        return $this->done(sprintf('%d contributors fetched', $this->countContributors($contributors)));
+        return $this->done(sprintf('%d contributors fetched', count($contributors)));
     }
 
     /**
      * @param array<string> $repositories
-     *
-     * @return array<string, array<string, mixed>|string>
      */
-    private function fetchContributors(array $repositories): array
+    private function fetchContributors(array $repositories): ContributorCollection
     {
         $this->io->text(sprintf('%d repositories to scan.', count($repositories)));
 
-        $users = [];
+        $users = new ContributorCollection();
         $progressBar = new ProgressBar($this->io, count($repositories));
         $progressBar->start();
 
@@ -75,23 +74,20 @@ class FetchContributorsCommand extends AbstractCommand
                     continue;
                 }
 
-                $profile = $this->rest->getUser($login) ?: $contributor;
+                if (!$users->has($login)) {
+                    $profile = $this->rest->getUser($login) ?: $contributor;
 
-                $users[$login] ??= $this->commitsAggregator->initialise(
-                    $this->profileMapper->fromUser($profile, $this->configuration),
-                    $this->configuration,
-                );
+                    $users->set($login, $this->commitsAggregator->initialise(
+                        $this->profileMapper->fromUser($profile, $this->configuration),
+                        $this->configuration,
+                    ));
+                }
 
                 if ($mirrored) {
                     continue;
                 }
 
-                $users[$login] = $this->commitsAggregator->add(
-                    $users[$login],
-                    $repository,
-                    $section,
-                    (int) $contributor['contributions'],
-                );
+                $users->get($login)?->addCommits($repository, $section, (int) $contributor['contributions']);
             }
 
             $progressBar->advance();

@@ -6,6 +6,7 @@ namespace Guiziweb\Traces\Command;
 
 use Guiziweb\Traces\Aggregator\NewContributorsAggregator;
 use Guiziweb\Traces\Config\ConfigurationLoader;
+use Guiziweb\Traces\Model\ContributorCollection;
 use Guiziweb\Traces\Model\MergedPullRequestMapper;
 use Guiziweb\Traces\Storage\DataFile;
 use Guiziweb\Traces\Storage\JsonStore;
@@ -39,7 +40,7 @@ class GenerateNewContributorsCommand extends AbstractCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $contributors = $this->store->read(DataFile::Contributors);
+        $contributors = ContributorCollection::fromArray($this->store->read(DataFile::Contributors));
 
         $pullRequests = [];
         foreach ($this->store->read(DataFile::PullRequests)['pullRequests'] as $node) {
@@ -59,6 +60,6 @@ class GenerateNewContributorsCommand extends AbstractCommand
 
         $this->store->write(DataFile::NewContributors, $newcomers);
 
-        return $this->done(sprintf('%d newcomers picked among %d contributors', count($newcomers), $this->countContributors($contributors)));
+        return $this->done(sprintf('%d newcomers picked among %d contributors', count($newcomers), count($contributors)));
     }
 }

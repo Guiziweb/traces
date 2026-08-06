@@ -5,107 +5,44 @@ declare(strict_types=1);
 namespace Guiziweb\Traces\Aggregator;
 
 use Guiziweb\Traces\Config\Configuration;
+use Guiziweb\Traces\Model\Contributor;
+use Guiziweb\Traces\Model\ContributorCollection;
 use Guiziweb\Traces\Model\MergedPullRequest;
+use Symfony\Component\Clock\ClockInterface;
 
 final readonly class ContributorAggregator
 {
-    /**
-     * @param array<string, array<string, mixed>|string> $contributors
-     * @param iterable<MergedPullRequest>                $pullRequests
-     *
-     * @return array<string, array<string, mixed>>
-     */
-    public function aggregate(array $contributors, iterable $pullRequests, Configuration $configuration): array
+    public function __construct(private ClockInterface $clock)
     {
-        $contributors = $this->reset($contributors, $configuration);
+    }
+
+    /**
+     * @param iterable<MergedPullRequest> $pullRequests
+     */
+    public function aggregate(
+        ContributorCollection $contributors,
+        iterable $pullRequests,
+        Configuration $configuration,
+    ): ContributorCollection {
+        $sections = [...array_keys($configuration->repositoryCategories), Configuration::FALLBACK_CATEGORY];
+
+        foreach ($contributors as $contributor) {
+            $contributor->resetPullRequests();
+            $contributor->openCategories($sections);
+        }
 
         foreach ($pullRequests as $pullRequest) {
-            $login = $pullRequest->authorLogin;
-
-            if (!isset($contributors[$login])) {
-                continue;
-            }
-
-            $repository = $pullRequest->repository;
-            $year = $pullRequest->year;
-            $section = $configuration->categoryOf($repository);
-
-            YearlyCounter::bump(
-                $contributors[$login]['mergedPullRequests'],
-                $contributors[$login]['mergedPullRequestsByYear'],
-                $year,
+            $contributors->get($pullRequest->authorLogin)?->addMergedPullRequest(
+                $pullRequest->repository,
+                $configuration->categoryOf($pullRequest->repository),
+                $pullRequest->year,
             );
-
-            self::bumpRepository($contributors[$login], $repository, $year);
-
-            $category = &$contributors[$login]['categories'][$section];
-            YearlyCounter::bump($category['total'], $category['byYear'], $year);
-            self::bumpRepository($category, $repository, $year);
-            unset($category);
         }
 
-        return $this->rank($contributors);
-    }
-
-    /**
-     * @param array<string, array<string, mixed>|string> $contributors
-     *
-     * @return array<string, array<string, mixed>>
-     */
-    private function reset(array $contributors, Configuration $configuration): array
-    {
-        $contributors = array_filter($contributors, is_array(...));
-
-        $sections = array_keys($configuration->repositoryCategories);
-
-        if (!in_array(Configuration::FALLBACK_CATEGORY, $sections, true)) {
-            $sections[] = Configuration::FALLBACK_CATEGORY;
-        }
-
-        foreach ($contributors as $login => $contributor) {
-            $contributors[$login]['mergedPullRequests'] = 0;
-            $contributors[$login]['mergedPullRequestsByYear'] = [];
-
-            foreach ($sections as $section) {
-                $contributors[$login]['categories'][$section] = [
-                    'total' => 0,
-                    'byYear' => [],
-                    'repositories' => [],
-                    'repositoriesByYear' => [],
-                ];
-            }
-
-            $contributors[$login]['repositories'] = [];
-            $contributors[$login]['repositoriesByYear'] = [];
-        }
+        $contributors->filter(static fn (Contributor $contributor): bool => $contributor->mergedPullRequests > 0);
+        $contributors->sortByDesc(static fn (Contributor $contributor): int => $contributor->mergedPullRequests);
+        $contributors->updatedAt = $this->clock->now()->format(\DATE_ATOM);
 
         return $contributors;
-    }
-
-    /**
-     * @param array<string, array<string, mixed>> $contributors
-     *
-     * @return array<string, array<string, mixed>>
-     */
-    private function rank(array $contributors): array
-    {
-        $contributors = array_filter($contributors, fn (array $c): bool => $c['mergedPullRequests'] > 0);
-
-        uasort($contributors, fn (array $a, array $b): int => $b['mergedPullRequests'] <=> $a['mergedPullRequests']);
-
-        return $contributors;
-    }
-
-    /**
-     * @param array<string, mixed> $holder
-     */
-    private static function bumpRepository(array &$holder, string $repository, string $year): void
-    {
-        if (!array_key_exists($repository, $holder['repositories'])) {
-            $holder['repositories'][$repository] = 0;
-            $holder['repositoriesByYear'][$repository] = [];
-        }
-
-        YearlyCounter::bump($holder['repositories'][$repository], $holder['repositoriesByYear'][$repository], $year);
     }
 }

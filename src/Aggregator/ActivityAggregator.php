@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Guiziweb\Traces\Aggregator;
 
 use Guiziweb\Traces\Config\Configuration;
+use Guiziweb\Traces\Model\ContributorCollection;
 
 final readonly class ActivityAggregator
 {
@@ -58,39 +59,26 @@ final readonly class ActivityAggregator
     }
 
     /**
-     * @param array<string, mixed>                                                        $contributors
      * @param array{reviews: Breakdown, issuesOpened: Breakdown, pullRequestsOpened: Breakdown} $activity
-     *
-     * @return array<string, mixed>
      */
-    public function enrich(array $contributors, array $activity): array
+    public function enrich(ContributorCollection $contributors, array $activity): ContributorCollection
     {
         [$reviews, $issues, $pullRequests] = [$activity['reviews'], $activity['issuesOpened'], $activity['pullRequestsOpened']];
 
-        foreach ($contributors as $login => $entry) {
-            if (!is_array($entry) || !isset($entry['login'])) {
-                continue;
+        foreach ($contributors as $login => $contributor) {
+            $contributor->reviews = $reviews->totals[$login] ?? 0;
+            $contributor->reviewsByYear = $reviews->byYear[$login] ?? [];
+            $contributor->reviewsByRepository = $reviews->repositoriesOf($login);
+            $contributor->issuesOpened = $issues->totals[$login] ?? 0;
+            $contributor->issuesOpenedByYear = $issues->byYear[$login] ?? [];
+            $contributor->issuesOpenedByRepository = $issues->repositoriesOf($login);
+            $contributor->pullRequestsOpened = $pullRequests->totals[$login] ?? 0;
+            $contributor->pullRequestsOpenedByYear = $pullRequests->byYear[$login] ?? [];
+
+            foreach ($contributor->categories as $name => $category) {
+                $category->reviews = $reviews->categoriesOf($login)[$name] ?? 0;
+                $category->issues = $issues->categoriesOf($login)[$name] ?? 0;
             }
-
-            $contributors[$login]['reviews'] = $reviews->totals[$login] ?? 0;
-            $contributors[$login]['reviewsByYear'] = $reviews->byYear[$login] ?? [];
-            $contributors[$login]['reviewsByRepository'] = $reviews->repositoriesOf($login);
-            $contributors[$login]['issuesOpened'] = $issues->totals[$login] ?? 0;
-            $contributors[$login]['issuesOpenedByYear'] = $issues->byYear[$login] ?? [];
-            $contributors[$login]['issuesOpenedByRepository'] = $issues->repositoriesOf($login);
-            $contributors[$login]['pullRequestsOpened'] = $pullRequests->totals[$login] ?? 0;
-            $contributors[$login]['pullRequestsOpenedByYear'] = $pullRequests->byYear[$login] ?? [];
-
-            /** @var array<string, array<string, mixed>> $categories */
-            $categories = $contributors[$login]['categories'] ?? [];
-
-            foreach ($categories as $category => $counters) {
-                $counters['reviews'] = $reviews->categoriesOf($login)[$category] ?? 0;
-                $counters['issues'] = $issues->categoriesOf($login)[$category] ?? 0;
-                $categories[$category] = $counters;
-            }
-
-            $contributors[$login]['categories'] = $categories;
         }
 
         return $contributors;

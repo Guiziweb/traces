@@ -6,6 +6,7 @@ namespace Guiziweb\Traces\Tests\Unit\Aggregator;
 
 use Guiziweb\Traces\Aggregator\NewContributorsAggregator;
 use Guiziweb\Traces\Config\Configuration;
+use Guiziweb\Traces\Model\ContributorCollection;
 use Guiziweb\Traces\Model\MergedPullRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -15,9 +16,9 @@ final class NewContributorsAggregatorTest extends TestCase
 {
     private const CONTRIBUTORS = [
         'updatedAt' => '2026-08-05 07:13:31',
-        'loic425' => ['name' => 'Loïc', 'avatar_url' => 'a1', 'html_url' => 'h1', 'contributions' => 500],
-        'pamil' => ['name' => 'Kamil', 'avatar_url' => 'a2', 'html_url' => 'h2', 'contributions' => 120],
-        'dependabot' => ['name' => null, 'avatar_url' => '', 'html_url' => '', 'contributions' => 9],
+        'loic425' => ['login' => 'loic425', 'name' => 'Loïc', 'avatar_url' => 'a1', 'html_url' => 'h1', 'contributions' => 500],
+        'pamil' => ['login' => 'pamil', 'name' => 'Kamil', 'avatar_url' => 'a2', 'html_url' => 'h2', 'contributions' => 120],
+        'dependabot' => ['login' => 'dependabot', 'name' => null, 'avatar_url' => '', 'html_url' => '', 'contributions' => 9],
     ];
 
     private NewContributorsAggregator $aggregator;
@@ -96,7 +97,12 @@ final class NewContributorsAggregatorTest extends TestCase
      */
     private function aggregate(array $pullRequests, int $limit = 10): array
     {
-        return $this->aggregator->aggregate($pullRequests, self::CONTRIBUTORS, $this->configuration, $limit);
+        return $this->aggregator->aggregate(
+            $pullRequests,
+            ContributorCollection::fromArray(self::CONTRIBUTORS),
+            $this->configuration,
+            $limit,
+        );
     }
 
     private function pullRequest(string $login, string $mergedAt): MergedPullRequest

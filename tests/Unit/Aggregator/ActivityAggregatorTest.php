@@ -6,6 +6,7 @@ namespace Guiziweb\Traces\Tests\Unit\Aggregator;
 
 use Guiziweb\Traces\Aggregator\ActivityAggregator;
 use Guiziweb\Traces\Config\Configuration;
+use Guiziweb\Traces\Model\ContributorCollection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -146,21 +147,29 @@ final class ActivityAggregatorTest extends TestCase
             $this->configuration,
         );
 
-        $contributors = $this->aggregator->enrich([
+        $contributors = $this->aggregator->enrich(ContributorCollection::fromArray([
             'loic425' => ['login' => 'loic425', 'categories' => ['core' => ['total' => 3], 'tools' => ['total' => 0]]],
             'unknown' => ['login' => 'unknown'],
             'updatedAt' => '2026-08-05T07:13:31+00:00',
-        ], $activity);
+        ]), $activity);
 
-        self::assertSame(1, $contributors['loic425']['pullRequestsOpened']);
-        self::assertSame(1, $contributors['loic425']['issuesOpened']);
-        self::assertSame(0, $contributors['loic425']['reviews']);
-        self::assertSame(0, $contributors['unknown']['pullRequestsOpened']);
-        self::assertSame('2026-08-05T07:13:31+00:00', $contributors['updatedAt']);
+        $loic = $contributors->get('loic425');
+        $unknown = $contributors->get('unknown');
 
-        self::assertSame(['total' => 3, 'reviews' => 0, 'issues' => 1], $contributors['loic425']['categories']['core']);
-        self::assertSame(['total' => 0, 'reviews' => 0, 'issues' => 0], $contributors['loic425']['categories']['tools']);
-        self::assertSame(['Sylius' => 1], $contributors['loic425']['issuesOpenedByRepository']);
-        self::assertSame([], $contributors['unknown']['issuesOpenedByRepository']);
+        self::assertNotNull($loic);
+        self::assertNotNull($unknown);
+
+        self::assertSame(1, $loic->pullRequestsOpened);
+        self::assertSame(1, $loic->issuesOpened);
+        self::assertSame(0, $loic->reviews);
+        self::assertSame(0, $unknown->pullRequestsOpened);
+        self::assertSame('2026-08-05T07:13:31+00:00', $contributors->updatedAt);
+
+        self::assertSame(3, $loic->category('core')->total);
+        self::assertSame(1, $loic->category('core')->issues);
+        self::assertSame(0, $loic->category('core')->reviews);
+        self::assertSame(0, $loic->category('tools')->issues);
+        self::assertSame(['Sylius' => 1], $loic->issuesOpenedByRepository);
+        self::assertSame([], $unknown->issuesOpenedByRepository);
     }
 }
