@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Guiziweb\Traces\Command;
 
 use Guiziweb\Traces\Api\Connection;
+use Guiziweb\Traces\Api\GraphQLPaginator;
+use Guiziweb\Traces\Config\ConfigurationLoader;
 use Guiziweb\Traces\Console\RepositoryProgress;
+use Guiziweb\Traces\Model\IssueMapper;
 use Guiziweb\Traces\Storage\DataFile;
+use Guiziweb\Traces\Storage\JsonStore;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -20,6 +24,15 @@ class FetchIssuesCommand extends AbstractCommand
 {
     /** @var array<string> */
     protected array $orgRepositories = [];
+
+    public function __construct(
+        private readonly GraphQLPaginator $paginator,
+        private readonly IssueMapper $issueMapper,
+        JsonStore $store,
+        ConfigurationLoader $configurationLoader,
+    ) {
+        parent::__construct($store, $configurationLoader);
+    }
 
     protected function configure(): void
     {

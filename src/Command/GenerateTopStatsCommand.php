@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Guiziweb\Traces\Command;
 
+use Guiziweb\Traces\Aggregator\ActivityAggregator;
+use Guiziweb\Traces\Aggregator\IdentityResolver;
+use Guiziweb\Traces\Aggregator\RankingBuilder;
+use Guiziweb\Traces\Config\ConfigurationLoader;
 use Guiziweb\Traces\Storage\DataFile;
+use Guiziweb\Traces\Storage\JsonStore;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -15,6 +20,16 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class GenerateTopStatsCommand extends AbstractCommand
 {
+    public function __construct(
+        private readonly ActivityAggregator $activityAggregator,
+        private readonly IdentityResolver $identityResolver,
+        private readonly RankingBuilder $rankingBuilder,
+        JsonStore $store,
+        ConfigurationLoader $configurationLoader,
+    ) {
+        parent::__construct($store, $configurationLoader);
+    }
+
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         parent::execute($input, $output);

@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Guiziweb\Traces\Command;
 
+use Guiziweb\Traces\Aggregator\CommitsAggregator;
+use Guiziweb\Traces\Api\RestClient;
+use Guiziweb\Traces\Config\ConfigurationLoader;
+use Guiziweb\Traces\Model\ContributorProfileMapper;
 use Guiziweb\Traces\Storage\DataFile;
+use Guiziweb\Traces\Storage\JsonStore;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputInterface;
@@ -17,6 +22,16 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class FetchContributorsCommand extends AbstractCommand
 {
+    public function __construct(
+        private readonly RestClient $rest,
+        private readonly CommitsAggregator $commitsAggregator,
+        private readonly ContributorProfileMapper $profileMapper,
+        JsonStore $store,
+        ConfigurationLoader $configurationLoader,
+    ) {
+        parent::__construct($store, $configurationLoader);
+    }
+
     protected function configure(): void
     {
         parent::configure();
