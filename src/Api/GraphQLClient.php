@@ -6,7 +6,7 @@ namespace Guiziweb\Traces\Api;
 
 use Github\Api\GraphQL;
 use Github\Client;
-use Github\Exception\RuntimeException as TransportException;
+use Github\Exception\ApiLimitExceedException;
 use RuntimeException;
 use Symfony\Component\Clock\ClockInterface;
 
@@ -16,11 +16,10 @@ class GraphQLClient
 
     private const RETRY_DELAY = 2;
 
-    private readonly Client $client;
-
-    public function __construct(GithubClientFactory $factory, private readonly ClockInterface $clock)
-    {
-        $this->client = $factory->create();
+    public function __construct(
+        private readonly Client $client,
+        private readonly ClockInterface $clock,
+    ) {
     }
 
     /**
@@ -36,7 +35,7 @@ class GraphQLClient
         for ($attempt = 1; ; ++$attempt) {
             try {
                 $response = $api->execute($query, $variables);
-            } catch (TransportException $exception) {
+            } catch (ApiLimitExceedException $exception) {
                 if ($attempt >= self::MAX_ATTEMPTS) {
                     throw $exception;
                 }

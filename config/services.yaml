@@ -29,6 +29,10 @@ services:
             $cacheDir: '%traces.cache_dir%'
             $ghtoken: '%traces.github_token%'
 
+    # One authenticated client, one cache pool, shared by both API clients.
+    Github\Client:
+        factory: ['@Guiziweb\Traces\Api\GithubClientFactory', 'create']
+
     Symfony\Component\Clock\ClockInterface:
         class: Symfony\Component\Clock\NativeClock
 
