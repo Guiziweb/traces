@@ -16,7 +16,7 @@ final readonly class ReviewedPullRequestMapper
         $author = $node['author'] ?? null;
 
         return [
-            'number' => $node['number'],
+            'number' => $node['number'] ?? 0,
             'login' => $author['login'] ?? null,
             'name' => $author['name'] ?? null,
             'avatar_url' => $author['avatarUrl'] ?? null,

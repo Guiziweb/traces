@@ -82,6 +82,15 @@ final class CommitsAggregatorTest extends TestCase
         self::assertSame(['loic425', 'pamil'], array_keys($users));
     }
 
+    public function testTheDateMarkerWinsOverAContributorOfTheSameName(): void
+    {
+        $users = $this->aggregator->finalise([
+            'updatedAt' => ['contributions' => 5, 'categories' => []],
+        ]);
+
+        self::assertSame('2026-08-05 07:13:31', $users['updatedAt']);
+    }
+
     public function testFinalisingStampsTheResultWithTheInjectedClock(): void
     {
         $users = $this->aggregator->finalise([]);

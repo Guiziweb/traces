@@ -45,7 +45,7 @@ final readonly class ContributorProfileMapper
 
         $at = strpos($email, '@');
 
-        return $at === false ? $email : substr($email, $at + 1);
+        return $at === false ? '' : substr($email, $at + 1);
     }
 
     private static function absoluteUrl(mixed $blog): string

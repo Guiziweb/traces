@@ -16,12 +16,12 @@ final readonly class IssueMapper
         $author = $node['author'] ?? null;
 
         return [
-            'number' => $node['number'],
+            'number' => $node['number'] ?? 0,
             'login' => $author['login'] ?? null,
             'name' => $author['name'] ?? null,
             'avatar_url' => $author['avatarUrl'] ?? null,
             'html_url' => $author['url'] ?? null,
-            'repository' => $node['repository']['name'],
+            'repository' => $node['repository']['name'] ?? '',
             'createdAt' => $node['createdAt'] ?? null,
         ];
     }

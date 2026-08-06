@@ -70,6 +70,8 @@ final readonly class CommitsAggregator
 
         uasort($users, static fn (array $a, array $b): int => $b['contributions'] <=> $a['contributions']);
 
-        return $users + ['updatedAt' => $this->clock->now()->format('Y-m-d H:i:s')];
+        $users['updatedAt'] = $this->clock->now()->format('Y-m-d H:i:s');
+
+        return $users;
     }
 }

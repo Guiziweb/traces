@@ -67,6 +67,16 @@ final class ContributorProfileMapperTest extends TestCase
         self::assertSame('', $profile['email_domain']);
     }
 
+    public function testAnAddressWithoutAnArobaseYieldsNoDomain(): void
+    {
+        $profile = $this->mapper->fromUser(
+            ['login' => 'loic425', 'email' => 'not-an-address'],
+            new Configuration('Sylius', extractEmailDomain: true),
+        );
+
+        self::assertSame('', $profile['email_domain']);
+    }
+
     public function testItFlagsExcludedUsersOnlyWhenTheyAreKept(): void
     {
         $user = ['login' => 'dependabot'];

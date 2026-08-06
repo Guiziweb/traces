@@ -31,6 +31,14 @@ final class MergedPullRequestMapperTest extends TestCase
         self::assertSame('2026', $pullRequest->year);
     }
 
+    public function testItNormalisesTheMergeDateToUtc(): void
+    {
+        $pullRequest = $this->mapper->fromStored(self::node(['mergedAt' => '2026-01-01T23:00:00+02:00']));
+
+        self::assertNotNull($pullRequest);
+        self::assertSame('2026-01-01T21:00:00Z', $pullRequest->mergedAt);
+    }
+
     /**
      * @param array<string, mixed> $node
      */
