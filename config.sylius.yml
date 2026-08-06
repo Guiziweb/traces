@@ -1,0 +1,102 @@
+config:
+    organization: 'Sylius'
+
+    fieldsWhitelist:
+        - 'login'
+        - 'id'
+        - 'avatar_url'
+        - 'html_url'
+        - 'name'
+        - 'company'
+        - 'blog'
+        - 'location'
+        - 'bio'
+
+    extractEmailDomain: true
+    keepExcludedUsers: false
+
+    keepedRepositories: []
+
+    # Read-only splits of the Sylius/Sylius monorepo: their commits are replayed
+    # from it, so they are skipped when counting commits. Their own pull requests
+    # (some date back to 2013) are still collected.
+    mirroredRepositories:
+        - 'Addressing'
+        - 'Attribute'
+        - 'Channel'
+        - 'Core'
+        - 'Currency'
+        - 'Customer'
+        - 'Inventory'
+        - 'Locale'
+        - 'Order'
+        - 'Payment'
+        - 'Product'
+        - 'Promotion'
+        - 'Review'
+        - 'Shipping'
+        - 'StateMachineAbstraction'
+        - 'SyliusAddressingBundle'
+        - 'SyliusAdminBundle'
+        - 'SyliusApiBundle'
+        - 'SyliusAttributeBundle'
+        - 'SyliusChannelBundle'
+        - 'SyliusCoreBundle'
+        - 'SyliusCurrencyBundle'
+        - 'SyliusCustomerBundle'
+        - 'SyliusInventoryBundle'
+        - 'SyliusLocaleBundle'
+        - 'SyliusMoneyBundle'
+        - 'SyliusOrderBundle'
+        - 'SyliusPaymentBundle'
+        - 'SyliusPayumBundle'
+        - 'SyliusProductBundle'
+        - 'SyliusPromotionBundle'
+        - 'SyliusReviewBundle'
+        - 'SyliusShippingBundle'
+        - 'SyliusShopBundle'
+        - 'SyliusTaxationBundle'
+        - 'SyliusTaxonomyBundle'
+        - 'SyliusUiBundle'
+        - 'SyliusUserBundle'
+        - 'Taxation'
+        - 'Taxonomy'
+        - 'User'
+
+    # Machine accounts seen opening pull requests on the organization.
+    # SyliusBot is the second "contributor" of the main repository if left in.
+    exclusions:
+        - SyliusBot
+        - dependabot
+        - dependabot[bot]
+        - dependabot-preview
+        - dependabot-preview[bot]
+        - github-actions
+        - github-actions[bot]
+
+    # Anything unlisted falls into `others`.
+    repositoryCategories:
+        core:
+            - 'Sylius'
+            - 'SyliusResourceBundle'
+            - 'SyliusGridBundle'
+            - 'SyliusThemeBundle'
+            - 'SyliusMailerBundle'
+
+        documentation:
+            - 'Sylius-Docs'
+            - 'Sylius.com'
+
+        plugins:
+            - 'PayPalPlugin'
+            - 'InvoicingPlugin'
+            - 'RefundPlugin'
+            - 'AdminOrderCreationPlugin'
+            - 'CustomerReorderPlugin'
+            - 'CmsPlugin'
+
+        tools:
+            - '.github'
+            - 'SyliusLabs-CodingStandard'
+            - 'PluginSkeleton'
+            - 'Sylius-Standard'

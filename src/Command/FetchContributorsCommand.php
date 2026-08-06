@@ -62,6 +62,7 @@ class FetchContributorsCommand extends AbstractCommand
         $progressBar->start();
 
         foreach ($repositories as $repository) {
+            $mirrored = $this->configuration->hasMirroredCommits($repository);
             $section = $this->configuration->categoryOf($repository);
 
             foreach ($this->rest->getContributors($this->configuration->organization, $repository) as $contributor) {
@@ -75,6 +76,10 @@ class FetchContributorsCommand extends AbstractCommand
                     $this->profileMapper->fromUser($this->rest->getUser($login), $this->configuration),
                     $this->configuration,
                 );
+
+                if ($mirrored) {
+                    continue;
+                }
 
                 $users[$login] = $this->commitsAggregator->add(
                     $users[$login],

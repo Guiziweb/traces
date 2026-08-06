@@ -9,9 +9,10 @@ final readonly class Configuration
     public const FALLBACK_CATEGORY = 'others';
 
     /**
-     * @param array<string>             $exclusions
-     * @param array<string, int>        $fieldsWhitelist
-     * @param array<string>             $keptRepositories
+     * @param array<string>                     $exclusions
+     * @param array<string, int>                $fieldsWhitelist
+     * @param array<string>                     $keptRepositories
+     * @param array<string>                     $mirroredRepositories
      * @param array<string, array<int, string>> $repositoryCategories
      */
     public function __construct(
@@ -21,8 +22,14 @@ final readonly class Configuration
         public bool $extractEmailDomain = false,
         public array $fieldsWhitelist = [],
         public array $keptRepositories = [],
+        public array $mirroredRepositories = [],
         public array $repositoryCategories = [],
     ) {
+    }
+
+    public function hasMirroredCommits(string $repository): bool
+    {
+        return in_array($repository, $this->mirroredRepositories, true);
     }
 
     public function isExcluded(string $login): bool

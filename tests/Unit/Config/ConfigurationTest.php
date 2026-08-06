@@ -26,6 +26,19 @@ final class ConfigurationTest extends TestCase
         self::assertFalse($configuration->isExcluded('dependabot'));
     }
 
+    public function testItFlagsRepositoriesWhoseCommitsAreMirrored(): void
+    {
+        $configuration = new Configuration('Sylius', mirroredRepositories: ['Core', 'SyliusCoreBundle']);
+
+        self::assertTrue($configuration->hasMirroredCommits('Core'));
+        self::assertFalse($configuration->hasMirroredCommits('SyliusResourceBundle'));
+    }
+
+    public function testNoRepositoryIsMirroredByDefault(): void
+    {
+        self::assertFalse((new Configuration('Sylius'))->hasMirroredCommits('Core'));
+    }
+
     public function testItFallsBackToOthersForUnknownRepositories(): void
     {
         $configuration = new Configuration('Sylius', repositoryCategories: ['core' => ['Sylius']]);

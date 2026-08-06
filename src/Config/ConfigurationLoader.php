@@ -28,6 +28,7 @@ final readonly class ConfigurationLoader
             extractEmailDomain: $config['extractEmailDomain'] ?? false,
             fieldsWhitelist: array_flip($config['fieldsWhitelist'] ?? []),
             keptRepositories: $config['keepedRepositories'] ?? [],
+            mirroredRepositories: $config['mirroredRepositories'] ?? [],
             repositoryCategories: $config['repositoryCategories'] ?? [],
         );
     }
