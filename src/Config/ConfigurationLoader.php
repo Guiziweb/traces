@@ -26,7 +26,7 @@ final readonly class ConfigurationLoader
             exclusions: $config['exclusions'] ?? [],
             keepExcludedUsers: $config['keepExcludedUsers'] ?? false,
             fieldsWhitelist: array_flip($config['fieldsWhitelist'] ?? []),
-            keptRepositories: $config['keepedRepositories'] ?? [],
+            keptRepositories: $config['keptRepositories'] ?? [],
             mirroredRepositories: $config['mirroredRepositories'] ?? [],
             repositoryCategories: $config['repositoryCategories'] ?? [],
         );

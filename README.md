@@ -82,7 +82,7 @@ organization         | GitHub organization to read from. Required.
 exclusions           | Logins to leave out (bots, service accounts).
 keepExcludedUsers    | Flag excluded contributors instead of filtering them out.
 fieldsWhitelist      | Fields kept from the API result. Leave blank to keep them all.
-keepedRepositories   | Archived repositories to keep anyway.
+keptRepositories   | Archived repositories to keep anyway.
 mirroredRepositories | Read-only splits: their commits are skipped, their pull requests kept.
 repositoryCategories | Repositories grouped by category. Anything unlisted falls into `others`.
 

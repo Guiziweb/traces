@@ -37,7 +37,7 @@ final class ConfigurationLoaderTest extends TestCase
                 exclusions: ['dependabot']
                 keepExcludedUsers: true
                 fieldsWhitelist: ['login', 'id']
-                keepedRepositories: ['old-bundle']
+                keptRepositories: ['old-bundle']
                 repositoryCategories:
                     core: ['Sylius']
             YAML);
