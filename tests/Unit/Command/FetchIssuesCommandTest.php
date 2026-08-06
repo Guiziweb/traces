@@ -8,7 +8,6 @@ use Generator;
 use Guiziweb\Traces\Api\Connection;
 use Guiziweb\Traces\Api\GraphQLPaginator;
 use Guiziweb\Traces\Command\FetchIssuesCommand;
-use Guiziweb\Traces\Model\IssueMapper;
 use Guiziweb\Traces\Storage\DataFile;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -94,6 +93,6 @@ final class FetchIssuesCommandTest extends CommandTestCase
             ],
         );
 
-        return new FetchIssuesCommand($paginator, new IssueMapper(), $this->store, $this->loader());
+        return new FetchIssuesCommand($paginator, $this->store, $this->loader());
     }
 }

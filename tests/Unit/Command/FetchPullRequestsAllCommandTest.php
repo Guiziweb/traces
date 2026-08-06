@@ -8,7 +8,6 @@ use Generator;
 use Guiziweb\Traces\Api\Connection;
 use Guiziweb\Traces\Api\GraphQLPaginator;
 use Guiziweb\Traces\Command\FetchPullRequestsAllCommand;
-use Guiziweb\Traces\Model\ReviewedPullRequestMapper;
 use Guiziweb\Traces\Storage\DataFile;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -96,7 +95,6 @@ final class FetchPullRequestsAllCommandTest extends CommandTestCase
 
         return new FetchPullRequestsAllCommand(
             $paginator,
-            new ReviewedPullRequestMapper(),
             $this->store,
             $this->loader(),
         );

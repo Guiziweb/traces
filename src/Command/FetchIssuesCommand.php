@@ -8,7 +8,7 @@ use Guiziweb\Traces\Api\Connection;
 use Guiziweb\Traces\Api\GraphQLPaginator;
 use Guiziweb\Traces\Config\ConfigurationLoader;
 use Guiziweb\Traces\Console\RepositoryProgress;
-use Guiziweb\Traces\Model\IssueMapper;
+use Guiziweb\Traces\Model\Issue;
 use Guiziweb\Traces\Storage\DataFile;
 use Guiziweb\Traces\Storage\JsonStore;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -27,7 +27,6 @@ class FetchIssuesCommand extends AbstractCommand
 
     public function __construct(
         private readonly GraphQLPaginator $paginator,
-        private readonly IssueMapper $issueMapper,
         JsonStore $store,
         ConfigurationLoader $configurationLoader,
     ) {
@@ -103,7 +102,7 @@ class FetchIssuesCommand extends AbstractCommand
                 $issuesCount += count($page['nodes']);
 
                 foreach ($page['nodes'] as $node) {
-                    $issues[] = $this->issueMapper->fromNode($node);
+                    $issues[] = Issue::fromGraphQL($node)->toArray();
                 }
 
                 $progress->page($repository, $issuesCount, $page['totalCount']);

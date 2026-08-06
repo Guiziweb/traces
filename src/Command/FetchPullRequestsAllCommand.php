@@ -8,7 +8,7 @@ use Guiziweb\Traces\Api\Connection;
 use Guiziweb\Traces\Api\GraphQLPaginator;
 use Guiziweb\Traces\Config\ConfigurationLoader;
 use Guiziweb\Traces\Console\RepositoryProgress;
-use Guiziweb\Traces\Model\ReviewedPullRequestMapper;
+use Guiziweb\Traces\Model\ReviewedPullRequest;
 use Guiziweb\Traces\Storage\DataFile;
 use Guiziweb\Traces\Storage\JsonStore;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -27,7 +27,6 @@ class FetchPullRequestsAllCommand extends AbstractCommand
 
     public function __construct(
         private readonly GraphQLPaginator $paginator,
-        private readonly ReviewedPullRequestMapper $reviewedPullRequestMapper,
         JsonStore $store,
         ConfigurationLoader $configurationLoader,
     ) {
@@ -113,7 +112,7 @@ class FetchPullRequestsAllCommand extends AbstractCommand
                 $pullRequestsCount += count($page['nodes']);
 
                 foreach ($page['nodes'] as $node) {
-                    $pullRequests[] = $this->reviewedPullRequestMapper->fromNode($node, $repository);
+                    $pullRequests[] = ReviewedPullRequest::fromGraphQL($node, $repository)->toArray();
                 }
 
                 $progress->page($repository, $pullRequestsCount, $page['totalCount']);
