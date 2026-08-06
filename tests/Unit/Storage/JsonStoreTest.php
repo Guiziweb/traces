@@ -63,4 +63,40 @@ final class JsonStoreTest extends TestCase
 
         self::assertFalse($this->store->exists(DataFile::Issues));
     }
+
+    public function testItRemovesAFileItWrote(): void
+    {
+        $this->store->write(DataFile::Issues, []);
+        $this->store->remove(DataFile::Issues);
+
+        self::assertFalse($this->store->exists(DataFile::Issues));
+    }
+
+    public function testItCreatesTheDirectoryOnFirstWrite(): void
+    {
+        $store = new JsonStore($this->directory . '/nested/deeper');
+
+        $store->write(DataFile::Repositories, ['Sylius']);
+
+        self::assertSame(['Sylius'], $store->read(DataFile::Repositories));
+
+        unlink($this->directory . '/nested/deeper/' . DataFile::Repositories->value);
+        rmdir($this->directory . '/nested/deeper');
+        rmdir($this->directory . '/nested');
+    }
+
+    public function testItRejectsDataThatCannotBeEncoded(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('gh_repositories.json could not be encoded');
+
+        $this->store->write(DataFile::Repositories, [fopen('php://memory', 'r')]);
+    }
+
+    public function testEveryFileNamesTheCommandThatProducesIt(): void
+    {
+        foreach (DataFile::cases() as $file) {
+            self::assertStringStartsWith('traces:', $file->producedBy());
+        }
+    }
 }
