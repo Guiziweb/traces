@@ -31,15 +31,10 @@ class FetchPullRequestsMergedCommand extends AbstractCommand
 
         $this->orgRepositories = $this->store->read(DataFile::Repositories);
 
-        $time = time();
-
-        $this->output->writeLn([count($this->orgRepositories) . ' repositories fetched.']);
-
+        $this->io->text(sprintf('%d repositories to scan.', count($this->orgRepositories)));
         $this->fetchOrgPullRequests();
 
-        $this->output->writeLn(['', 'Output generated in ' . (time() - $time) . 's.']);
-
-        return 0;
+        return $this->done('Merged pull requests fetched');
     }
 
     protected function fetchOrgPullRequests(): void

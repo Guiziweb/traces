@@ -21,8 +21,6 @@ class GenerateContributorsCommand extends AbstractCommand
         parent::execute($input, $output);
 
         $stored = $this->store->read(DataFile::PullRequests)['pullRequests'];
-        $this->output->writeLn([sprintf('=== Data : %d PRs processed', count($stored))]);
-
         $discarded = 0;
         $pullRequests = [];
 
@@ -38,13 +36,11 @@ class GenerateContributorsCommand extends AbstractCommand
             $pullRequests[] = $pullRequest;
         }
 
-        $this->output->writeLn([
-            sprintf(
-                '=== Data : %d PRs removed (PR Not in Status = Merged || PR has a Bot Author || PR has no valid merge date)',
-                $discarded,
-            ),
-            '',
-        ]);
+        $this->io->text(sprintf(
+            '%d pull requests read, %d discarded: unmerged, excluded author or unusable merge date.',
+            count($stored),
+            $discarded,
+        ));
 
         $contributors = $this->aggregator->aggregate(
             $this->store->read(DataFile::Contributors),
@@ -55,6 +51,6 @@ class GenerateContributorsCommand extends AbstractCommand
 
         $this->store->write(DataFile::ContributorsPullRequests, $contributors);
 
-        return 0;
+        return $this->done(sprintf('%d contributors generated', count($contributors) - 1));
     }
 }

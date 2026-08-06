@@ -38,12 +38,10 @@ class FetchSecurityAdvisoriesCommand extends AbstractCommand
             $this->orgRepositories = $this->store->read(DataFile::Repositories);
         }
 
-        $time = time();
-        $this->output->writeLn([count($this->orgRepositories) . ' repositories to scan.']);
+        $this->io->text(sprintf('%d repositories to scan.', count($this->orgRepositories)));
         $this->fetchOrgSecurityAdvisories();
-        $this->output->writeLn(['', 'Output generated in ' . (time() - $time) . 's.']);
 
-        return 0;
+        return $this->done('Security advisories fetched');
     }
 
     protected function fetchOrgSecurityAdvisories(): void

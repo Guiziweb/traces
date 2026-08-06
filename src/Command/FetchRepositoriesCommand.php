@@ -20,17 +20,10 @@ class FetchRepositoriesCommand extends AbstractCommand
     {
         parent::execute($input, $output);
 
-        $time = time();
-
         $repositories = $this->fetchOrgRepositories();
         $this->store->write(DataFile::Repositories, $repositories);
-        $this->output->writeLn([
-            count($repositories) . ' repositories fetched.',
-            '',
-            'Output generated in ' . (time() - $time) . 's.',
-        ]);
 
-        return 0;
+        return $this->done(sprintf('%d repositories fetched', count($repositories)));
     }
 
     /**

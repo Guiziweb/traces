@@ -32,20 +32,10 @@ class FetchContributorsCommand extends AbstractCommand
         $repository = $input->getOption('repository');
         $repositories = empty($repository) ? $this->store->read(DataFile::Repositories) : [$repository];
 
-        $this->output->writeLn('Fetching contributors data for these repositories: ' . implode(', ', $repositories));
-
-        $time = time();
         $contributors = $this->fetchContributors($repositories);
         $this->store->write(DataFile::Contributors, $contributors);
 
-        $this->output->writeLn([
-            '',
-            count($contributors) . ' contributors fetched.',
-            '',
-            'Output generated in ' . (time() - $time) . 's.',
-        ]);
-
-        return 0;
+        return $this->done(sprintf('%d contributors fetched', count($contributors)));
     }
 
     /**
@@ -55,7 +45,7 @@ class FetchContributorsCommand extends AbstractCommand
      */
     private function fetchContributors(array $repositories): array
     {
-        $this->output->writeLn(sprintf('Loading contributors from %d repositories...', count($repositories)));
+        $this->io->text(sprintf('%d repositories to scan.', count($repositories)));
 
         $users = [];
         $progressBar = new ProgressBar($this->output, count($repositories));

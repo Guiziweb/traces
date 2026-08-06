@@ -47,8 +47,6 @@ class GenerateTopStatsCommand extends AbstractCommand
             ));
         }
 
-        $this->output->writeLn(['', 'Top stats generated.']);
-
-        return 0;
+        return $this->done('Top stats generated');
     }
 }

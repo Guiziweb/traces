@@ -29,8 +29,6 @@ class GenerateTopSecurityCommand extends AbstractCommand
             $this->securityRankingBuilder->build($advisories, $contributors, $this->configuration),
         );
 
-        $this->output->writeLn(['', 'Top security generated.']);
-
-        return 0;
+        return $this->done('Top security generated');
     }
 }
