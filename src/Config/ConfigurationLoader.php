@@ -25,7 +25,6 @@ final readonly class ConfigurationLoader
             organization: $config['organization'],
             exclusions: $config['exclusions'] ?? [],
             keepExcludedUsers: $config['keepExcludedUsers'] ?? false,
-            extractEmailDomain: $config['extractEmailDomain'] ?? false,
             fieldsWhitelist: array_flip($config['fieldsWhitelist'] ?? []),
             keptRepositories: $config['keepedRepositories'] ?? [],
             mirroredRepositories: $config['mirroredRepositories'] ?? [],

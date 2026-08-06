@@ -36,7 +36,6 @@ final class ConfigurationLoaderTest extends TestCase
                 organization: 'Sylius'
                 exclusions: ['dependabot']
                 keepExcludedUsers: true
-                extractEmailDomain: true
                 fieldsWhitelist: ['login', 'id']
                 keepedRepositories: ['old-bundle']
                 repositoryCategories:
@@ -46,7 +45,6 @@ final class ConfigurationLoaderTest extends TestCase
         self::assertSame('Sylius', $configuration->organization);
         self::assertSame(['dependabot'], $configuration->exclusions);
         self::assertTrue($configuration->keepExcludedUsers);
-        self::assertTrue($configuration->extractEmailDomain);
         self::assertSame(['old-bundle'], $configuration->keptRepositories);
         self::assertSame(['core' => ['Sylius']], $configuration->repositoryCategories);
     }
@@ -64,7 +62,6 @@ final class ConfigurationLoaderTest extends TestCase
 
         self::assertSame([], $configuration->exclusions);
         self::assertFalse($configuration->keepExcludedUsers);
-        self::assertFalse($configuration->extractEmailDomain);
         self::assertSame([], $configuration->fieldsWhitelist);
         self::assertSame([], $configuration->keptRepositories);
         self::assertSame([], $configuration->repositoryCategories);

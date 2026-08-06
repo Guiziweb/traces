@@ -19,7 +19,6 @@ final readonly class Configuration
         public string $organization,
         public array $exclusions = [],
         public bool $keepExcludedUsers = false,
-        public bool $extractEmailDomain = false,
         public array $fieldsWhitelist = [],
         public array $keptRepositories = [],
         public array $mirroredRepositories = [],
