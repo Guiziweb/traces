@@ -47,9 +47,19 @@ final class JsonStoreTest extends TestCase
         $this->store->read(DataFile::Repositories);
     }
 
-    public function testItRejectsContentThatIsNotAJsonArray(): void
+    public function testItRejectsContentThatIsNotJsonAtAll(): void
     {
         file_put_contents($this->directory . '/' . DataFile::Issues->value, 'not json');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('gh_issues.json is not valid JSON.');
+
+        $this->store->read(DataFile::Issues);
+    }
+
+    public function testItRejectsValidJsonThatIsNotAnArray(): void
+    {
+        file_put_contents($this->directory . '/' . DataFile::Issues->value, '"a string"');
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('gh_issues.json does not contain a JSON array.');

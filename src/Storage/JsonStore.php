@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Guiziweb\Traces\Storage;
 
+use JsonException;
 use RuntimeException;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
@@ -35,7 +36,11 @@ final readonly class JsonStore
             ));
         }
 
-        $decoded = json_decode($this->filesystem->readFile($this->path($file)), true);
+        try {
+            $decoded = json_decode($this->filesystem->readFile($this->path($file)), true, flags: \JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            throw new RuntimeException(sprintf('%s is not valid JSON.', $file->value), previous: $exception);
+        }
 
         if (!is_array($decoded)) {
             throw new RuntimeException(sprintf('%s does not contain a JSON array.', $file->value));
