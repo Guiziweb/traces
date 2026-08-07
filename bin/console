@@ -16,7 +16,7 @@ if (file_exists($projectDir . '/.env')) {
     (new Dotenv())->load($projectDir . '/.env');
 }
 
-$container = ContainerFactory::create($projectDir, $_ENV['GH_TOKEN'] ?? null);
+$container = ContainerFactory::create($projectDir, getenv('GH_TOKEN') ?: ($_ENV['GH_TOKEN'] ?? null));
 
 $commandLoader = $container->get('console.command_loader');
 assert($commandLoader instanceof CommandLoaderInterface);
