@@ -95,11 +95,21 @@ final class JsonStoreTest extends TestCase
         self::assertSame([], $this->store->readEntries(DataFile::Issues));
     }
 
-    public function testItReadsAListOfNamesAndSkipsTheRest(): void
+    public function testItReadsAListOfNames(): void
     {
-        $this->store->write(DataFile::Repositories, ['Sylius', 42, ['nested'], 'RefundPlugin']);
+        $this->store->write(DataFile::Repositories, ['Sylius', 'RefundPlugin']);
 
         self::assertSame(['Sylius', 'RefundPlugin'], $this->store->readNames(DataFile::Repositories));
+    }
+
+    public function testItRefusesAListHoldingAnythingButNames(): void
+    {
+        $this->store->write(DataFile::Repositories, ['Sylius', ['name' => 'RefundPlugin']]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('gh_repositories.json does not hold a list of names. Please execute `php bin/console traces:fetch:repositories` again.');
+
+        $this->store->readNames(DataFile::Repositories);
     }
 
     public function testRemovingAnAbsentFileIsANoop(): void

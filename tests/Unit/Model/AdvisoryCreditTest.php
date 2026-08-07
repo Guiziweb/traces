@@ -56,7 +56,6 @@ final class AdvisoryCreditTest extends TestCase
         self::assertCount(1, $credits);
         self::assertSame([
             'login' => 'finder',
-            'name' => 'The Finder',
             'avatar_url' => 'a',
             'html_url' => 'h',
             'type' => 'reporter',

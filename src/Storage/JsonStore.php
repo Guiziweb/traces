@@ -78,9 +78,15 @@ final readonly class JsonStore
     {
         $names = [];
         foreach ($this->read($file) as $name) {
-            if (is_string($name)) {
-                $names[] = $name;
+            if (!is_string($name)) {
+                throw new RuntimeException(sprintf(
+                    '%s does not hold a list of names. Please execute `php bin/console %s` again.',
+                    $file->value,
+                    $file->producedBy(),
+                ));
             }
+
+            $names[] = $name;
         }
 
         return $names;

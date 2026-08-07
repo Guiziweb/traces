@@ -68,10 +68,15 @@ final readonly class AdvisoryCredit
     }
 
     /**
-     * @return array{login: string|null, name: string|null, avatar_url: string|null, html_url: string|null, type: string|null}
+     * @return array{login: string|null, avatar_url: string|null, html_url: string|null, type: string|null}
      */
     public function toArray(): array
     {
-        return [...$this->person->toArray(), 'type' => $this->type];
+        return [
+            'login' => $this->person->login,
+            'avatar_url' => $this->person->avatarUrl,
+            'html_url' => $this->person->htmlUrl,
+            'type' => $this->type,
+        ];
     }
 }

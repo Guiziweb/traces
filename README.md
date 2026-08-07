@@ -90,7 +90,7 @@ repositoryCategories | Repositories grouped by category. Anything unlisted falls
 
 ```bash
 make hooks    # run the quality suite before every commit
-make qa       # cs + stan + test
+make qa       # cs + stan + psalm + coverage
 make cs-fix   # apply the coding standard
 ```
 
