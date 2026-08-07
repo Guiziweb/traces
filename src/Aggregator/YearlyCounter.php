@@ -34,6 +34,6 @@ final readonly class YearlyCounter
             return;
         }
 
-        self::bump($total, $byYear, date('Y', $timestamp));
+        self::bump($total, $byYear, gmdate('Y', $timestamp));
     }
 }
