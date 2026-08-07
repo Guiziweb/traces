@@ -13,6 +13,8 @@ use Github\ResultPager;
 
 class RestClient
 {
+    private const int NOT_FOUND = 404;
+
     public function __construct(private readonly Client $client)
     {
     }
@@ -27,8 +29,8 @@ class RestClient
 
         try {
             return (new ResultPager($this->client))->fetchAll($repo, 'contributors', [$organization, $repository]);
-        } catch (TransportException) {
-            return [];
+        } catch (TransportException $exception) {
+            return self::emptyOrFail($exception);
         }
     }
 
@@ -42,8 +44,8 @@ class RestClient
 
         try {
             return $user->show($login);
-        } catch (TransportException) {
-            return [];
+        } catch (TransportException $exception) {
+            return self::emptyOrFail($exception);
         }
     }
 
@@ -63,7 +65,9 @@ class RestClient
                     rawurlencode($repository),
                     $page,
                 ));
-            } catch (TransportException) {
+            } catch (TransportException $exception) {
+                self::emptyOrFail($exception);
+
                 return $advisories;
             }
 
@@ -74,5 +78,20 @@ class RestClient
         } while (count($content) === 100);
 
         return $advisories;
+    }
+
+    /**
+     * A 404 means the resource has nothing to give. Anything else means the question
+     * was never answered, and publishing a partial dataset would hide that.
+     *
+     * @return array<mixed>
+     */
+    private static function emptyOrFail(TransportException $exception): array
+    {
+        if ($exception->getCode() === self::NOT_FOUND) {
+            return [];
+        }
+
+        throw $exception;
     }
 }

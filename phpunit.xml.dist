@@ -23,7 +23,6 @@
         <exclude>
             <file>src/ContainerFactory.php</file>
             <file>src/Api/GithubClientFactory.php</file>
-            <file>src/Api/RestClient.php</file>
             <file>src/Console/RepositoryProgress.php</file>
         </exclude>
     </source>
