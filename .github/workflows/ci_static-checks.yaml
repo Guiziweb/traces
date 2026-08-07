@@ -27,7 +27,7 @@ jobs:
                 with:
                     php-version: "${{ matrix.php }}"
                     extensions: intl, json
-                    coverage: none
+                    coverage: pcov
 
             -   name: "Get Composer cache directory"
                 id: composer-cache
@@ -51,5 +51,8 @@ jobs:
             -   name: "Run PHPStan"
                 run: make stan
 
+            -   name: "Run Psalm"
+                run: make psalm
+
             -   name: "Run PHPUnit"
-                run: make test
+                run: make coverage
