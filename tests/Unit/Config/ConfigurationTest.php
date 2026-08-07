@@ -57,13 +57,13 @@ final class ConfigurationTest extends TestCase
         self::assertSame('tools', $configuration->categoryOf('.github'));
     }
 
-    public function testARepositoryListedTwiceBelongsToTheLastCategory(): void
+    public function testARepositoryListedTwiceBelongsToTheFirstCategoryDeclared(): void
     {
         $configuration = new Configuration('Sylius', repositoryCategories: [
             'tools' => ['.github'],
             'others' => ['.github'],
         ]);
 
-        self::assertSame('others', $configuration->categoryOf('.github'));
+        self::assertSame('tools', $configuration->categoryOf('.github'));
     }
 }

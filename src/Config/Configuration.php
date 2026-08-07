@@ -43,6 +43,8 @@ final readonly class Configuration
         foreach ($this->repositoryCategories as $candidate => $repositories) {
             if (in_array($repository, $repositories, true)) {
                 $category = $candidate;
+
+                break;
             }
         }
 
