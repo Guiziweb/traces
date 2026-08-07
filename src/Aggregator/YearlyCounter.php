@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Guiziweb\Traces\Aggregator;
 
-final readonly class YearlyCounter
+final class YearlyCounter
 {
     /**
      * @param array<string, int> $byYear

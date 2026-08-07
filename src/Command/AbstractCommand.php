@@ -31,7 +31,7 @@ abstract class AbstractCommand extends Command
     #[\Override]
     protected function configure(): void
     {
-        $this->addOption('config', 'c', InputOption::VALUE_OPTIONAL, '', 'config.dist.yml');
+        $this->addOption('config', 'c', InputOption::VALUE_OPTIONAL, 'Path to the configuration file', 'config.dist.yml');
     }
 
     #[\Override]
@@ -46,6 +46,6 @@ abstract class AbstractCommand extends Command
     {
         $this->io->success(sprintf('%s in %ds.', $message, time() - $this->startedAt));
 
-        return 0;
+        return Command::SUCCESS;
     }
 }
