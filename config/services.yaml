@@ -19,7 +19,7 @@ services:
         resource: '../src/Api/*'
 
     Guiziweb\Traces\Model\:
-        resource: '../src/Model/*'
+        resource: '../src/Model/*Mapper.php'
 
     Guiziweb\Traces\Storage\:
         resource: '../src/Storage/*'
