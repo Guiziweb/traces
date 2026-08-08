@@ -1,0 +1,39 @@
+name: Release
+
+on:
+    workflow_dispatch: ~
+    push:
+        branches:
+            - main
+
+permissions:
+    contents: write
+    pull-requests: write
+
+jobs:
+    release:
+        name: Prepare the next release
+        runs-on: ubuntu-latest
+        steps:
+            -   name: "Draft or publish"
+                id: release
+                uses: googleapis/release-please-action@v5
+                with:
+                    config-file: release-please-config.json
+                    manifest-file: .release-please-manifest.json
+
+            -   name: "Checkout"
+                if: ${{ steps.release.outputs.release_created }}
+                uses: actions/checkout@v4
+
+            -   name: "Move the major tag to the new release"
+                if: ${{ steps.release.outputs.release_created }}
+                env:
+                    MAJOR: v${{ steps.release.outputs.major }}
+                    TAG: ${{ steps.release.outputs.tag_name }}
+                run: |
+                    git config user.name "github-actions[bot]"
+                    git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+                    git tag -f "$MAJOR" "$TAG"
+                    git push -f origin "$MAJOR"
