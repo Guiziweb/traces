@@ -1,15 +1,9 @@
 # Traces
 
-Fork of [PrestaShop/traces](https://github.com/PrestaShop/traces), a Symfony CLI application
-that turns a GitHub organization's activity into the static JSON files a contributors website
-can consume.
+A Symfony CLI application that turns a GitHub organization's activity into the static JSON files
+a contributors website can consume.
 
-Compared to upstream, this fork:
-
-* reads the GitHub organization from the configuration file instead of hardcoding it
-* drops the companies leaderboard, which relied on a `Sponsor company` field absent from most
-  pull request templates
-* takes its token from the environment only
+Originally based on [PrestaShop/traces](https://github.com/PrestaShop/traces).
 
 ## Installation
 
@@ -99,4 +93,4 @@ is analysed with PHPStan and tested with PHPUnit.
 
 ## License
 
-MIT — see [LICENSE.md](LICENSE.md). Copyright (c) Since 2007 PrestaShop.
+MIT, see [LICENSE.md](LICENSE.md). Copyright (c) Since 2007 PrestaShop, (c) 2026 Guiziweb.
