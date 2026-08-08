@@ -76,8 +76,16 @@ final class RankingBuilderTest extends TestCase
         self::assertSame('https://github.com/someone', $ranking['items'][0]['html_url']);
     }
 
+    public function testItRanksALoginMadeOfDigitsOnly(): void
+    {
+        $ranking = $this->build(['107142' => 5, 'someone' => 2]);
+
+        self::assertSame('107142', $ranking['items'][0]['login']);
+        self::assertSame('https://github.com/107142', $ranking['items'][0]['html_url']);
+    }
+
     /**
-     * @param array<string, int> $counts
+     * @param array<array-key, int> $counts
      *
      * @return array{updatedAt: string, items: array<array<string, mixed>>}
      */

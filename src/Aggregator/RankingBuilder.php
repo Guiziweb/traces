@@ -16,8 +16,8 @@ final readonly class RankingBuilder
     }
 
     /**
-     * @param array<string, int>                                                       $counts
-     * @param array<string, array<string, int>>                                        $countsByYear
+     * @param array<array-key, int>                                                    $counts
+     * @param array<array-key, array<string, int>>                                     $countsByYear
      * @param array<string, mixed>                                                     $contributors
      * @param array<string, array{name: string, avatar_url: string, html_url: string}> $identities
      *
@@ -30,7 +30,7 @@ final readonly class RankingBuilder
         array $identities,
         Configuration $configuration,
     ): array {
-        $logins = array_keys($counts);
+        $logins = array_map(strval(...), array_keys($counts));
         usort($logins, fn (string $a, string $b): int => ($counts[$b] <=> $counts[$a]) ?: strcmp($a, $b));
 
         $items = [];

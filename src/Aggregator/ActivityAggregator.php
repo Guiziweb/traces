@@ -68,7 +68,9 @@ final readonly class ActivityAggregator
     {
         [$reviews, $issues, $pullRequests] = [$activity['reviews'], $activity['issuesOpened'], $activity['pullRequestsOpened']];
 
-        foreach ($contributors as $login => $contributor) {
+        foreach ($contributors as $key => $contributor) {
+            $login = (string) $key;
+
             $contributor->reviews = $reviews->totals[$login] ?? 0;
             $contributor->reviewsByYear = $reviews->byYear[$login] ?? [];
             $contributor->reviewsByRepository = $reviews->repositoriesOf($login);

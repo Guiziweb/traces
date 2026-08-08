@@ -99,7 +99,7 @@ final readonly class SecurityRankingBuilder
      */
     private function rank(array $counts, array $identities, array $contributors, Configuration $configuration): array
     {
-        $logins = array_keys($counts);
+        $logins = array_map(strval(...), array_keys($counts));
         usort($logins, fn (string $a, string $b): int => ($counts[$b]['count'] <=> $counts[$a]['count']) ?: strcmp($a, $b));
 
         $items = [];
