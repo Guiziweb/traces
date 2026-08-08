@@ -51,5 +51,6 @@
       "hidden": true
     }
   ],
-  "last-release-sha": "db46f6a8ed1a1015a4fd77ba81ecba5f1f801ef8"
+  "last-release-sha": "db46f6a8ed1a1015a4fd77ba81ecba5f1f801ef8",
+  "include-component-in-tag": false
 }
