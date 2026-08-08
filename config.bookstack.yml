@@ -1,0 +1,38 @@
+config:
+    organization: 'BookStackApp'
+
+    fieldsWhitelist:
+        - 'login'
+        - 'id'
+        - 'avatar_url'
+        - 'html_url'
+        - 'name'
+
+    keepExcludedUsers: false
+
+    exclusions:
+        - dependabot[bot]
+        - github-actions[bot]
+
+    # Everything but BookStack itself is archived, so keep them to show their history.
+    keptRepositories:
+        - 'website'
+        - 'api-scripts'
+        - 'devops'
+        - 'hacks'
+        - 'system-cli'
+
+    mirroredRepositories: []
+
+    repositoryCategories:
+        application:
+            - 'BookStack'
+
+        tooling:
+            - 'api-scripts'
+            - 'devops'
+            - 'system-cli'
+            - 'hacks'
+
+        website:
+            - 'website'

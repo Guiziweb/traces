@@ -1,0 +1,80 @@
+config:
+    organization: 'tempestphp'
+
+    fieldsWhitelist:
+        - 'login'
+        - 'id'
+        - 'avatar_url'
+        - 'html_url'
+        - 'name'
+
+    keepExcludedUsers: false
+
+    exclusions:
+        - dependabot[bot]
+        - github-actions[bot]
+
+    keptRepositories: []
+    mirroredRepositories: []
+
+    repositoryCategories:
+        framework:
+            - 'tempest-framework'
+            - 'tempest-core'
+            - 'tempest-container'
+            - 'tempest-discovery'
+            - 'tempest-reflection'
+            - 'tempest-support'
+
+        components:
+            - 'tempest-auth'
+            - 'tempest-cache'
+            - 'tempest-clock'
+            - 'tempest-command-bus'
+            - 'tempest-console'
+            - 'tempest-cryptography'
+            - 'tempest-database'
+            - 'tempest-datetime'
+            - 'tempest-debug'
+            - 'tempest-event-bus'
+            - 'tempest-generation'
+            - 'tempest-http'
+            - 'tempest-http-client'
+            - 'tempest-icon'
+            - 'tempest-idempotency'
+            - 'tempest-intl'
+            - 'tempest-kv-store'
+            - 'tempest-log'
+            - 'tempest-mail'
+            - 'tempest-mapper'
+            - 'tempest-process'
+            - 'tempest-router'
+            - 'tempest-storage'
+            - 'tempest-validation'
+            - 'tempest-view'
+            - 'tempest-vite'
+            - 'highlight'
+            - 'markdown'
+
+        applications:
+            - 'tempest-app'
+            - 'tempest-app-console'
+            - 'tempest-scaffold'
+            - 'tempest-plugin-demo'
+            - 'cli'
+            - 'package'
+
+        tooling:
+            - 'tempest-phpstorm-plugin'
+            - 'phpstorm-tempest-theme'
+            - 'tempest-testing'
+            - 'tempest-benchmark'
+            - 'tempest-upgrade'
+            - 'tempest-mcp'
+            - '.github'
+
+        website:
+            - 'tempestphp.com'
+            - 'responsive-image'
+            - 'view-for-laravel'
+            - '100-million-row-challenge'

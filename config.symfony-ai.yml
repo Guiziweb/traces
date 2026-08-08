@@ -1,0 +1,24 @@
+config:
+    organization: 'symfony'
+
+    exclusions:
+        - 'dependabot[bot]'
+        - 'dependabot-preview[bot]'
+        - 'github-actions[bot]'
+        - 'carsonbot'
+
+    keepExcludedUsers: false
+
+    fieldsWhitelist:
+        - 'id'
+        - 'login'
+        - 'name'
+        - 'avatar_url'
+        - 'html_url'
+
+    keptRepositories: []
+    mirroredRepositories: []
+
+    repositoryCategories:
+        ai:
+            - 'ai'

@@ -1,6 +1,8 @@
 config:
-    organization: 'Sylius'
+    # The GitHub organization to read from.
+    organization: 'acme'
 
+    # Profile fields kept from the API result. Leave empty to keep them all.
     fieldsWhitelist:
         - 'login'
         - 'id'
@@ -8,21 +10,24 @@ config:
         - 'html_url'
         - 'name'
 
+    # Flag excluded contributors instead of leaving them out.
     keepExcludedUsers: false
 
+    # Logins to leave out, usually bots and service accounts.
     exclusions:
         - dependabot[bot]
         - github-actions[bot]
 
+    # Archived repositories to keep anyway.
     keptRepositories: []
 
-    mirroredRepositories:
-        - 'SyliusAddressingBundle'
+    # Read-only splits: their commits are skipped, their pull requests kept.
+    mirroredRepositories: []
 
+    # Repositories grouped by category. Anything unlisted falls into `others`.
     repositoryCategories:
         core:
-            - 'Sylius'
-            - 'SyliusAddressingBundle'
+            - 'acme'
 
         plugins:
-            - 'RefundPlugin'
+            - 'acme-plugin'
