@@ -12,16 +12,31 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ContributorCollection::class)]
 final class ContributorCollectionTest extends TestCase
 {
-    public function testItReadsTheDateMarkerApartFromTheContributors(): void
+    public function testItReadsTheMarkersApartFromTheContributors(): void
     {
         $collection = ContributorCollection::fromArray([
             'loic425' => ['login' => 'loic425', 'contributions' => 500],
+            'organization' => 'Sylius',
             'updatedAt' => '2026-08-05T07:13:31+00:00',
         ]);
 
         self::assertCount(1, $collection);
+        self::assertSame('Sylius', $collection->organization);
         self::assertSame('2026-08-05T07:13:31+00:00', $collection->updatedAt);
         self::assertSame(500, $collection->get('loic425')?->contributions);
+    }
+
+    public function testItIgnoresAnOrganizationOfTheWrongType(): void
+    {
+        self::assertNull(ContributorCollection::fromArray(['organization' => 12])->organization);
+    }
+
+    public function testItNamesTheOrganizationTheDataComesFrom(): void
+    {
+        $collection = new ContributorCollection();
+        $collection->organization = 'Sylius';
+
+        self::assertSame('Sylius', $collection->toArray()['organization']);
     }
 
     public function testItIgnoresAScalarEntryThatIsNotTheDateMarker(): void

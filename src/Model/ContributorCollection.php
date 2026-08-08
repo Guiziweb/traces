@@ -20,6 +20,7 @@ final class ContributorCollection implements Countable, IteratorAggregate
     public function __construct(
         private array $contributors = [],
         public ?string $updatedAt = null,
+        public ?string $organization = null,
     ) {
     }
 
@@ -39,6 +40,10 @@ final class ContributorCollection implements Countable, IteratorAggregate
 
             if ($login === 'updatedAt' && is_string($entry)) {
                 $collection->updatedAt = $entry;
+            }
+
+            if ($login === 'organization' && is_string($entry)) {
+                $collection->organization = $entry;
             }
         }
 
@@ -99,6 +104,10 @@ final class ContributorCollection implements Countable, IteratorAggregate
         $stored = [];
         foreach ($this->contributors as $login => $contributor) {
             $stored[$login] = $contributor->toArray();
+        }
+
+        if ($this->organization !== null) {
+            $stored['organization'] = $this->organization;
         }
 
         if ($this->updatedAt !== null) {

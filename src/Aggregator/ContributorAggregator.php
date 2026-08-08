@@ -41,6 +41,7 @@ final readonly class ContributorAggregator
 
         $contributors->filter(static fn (Contributor $contributor): bool => $contributor->mergedPullRequests > 0);
         $contributors->sortByDesc(static fn (Contributor $contributor): int => $contributor->mergedPullRequests);
+        $contributors->organization = $configuration->organization;
         $contributors->updatedAt = $this->clock->now()->format(\DATE_ATOM);
 
         return $contributors;
